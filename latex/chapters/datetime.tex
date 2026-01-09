@@ -1,0 +1,133 @@
+\chapter{datetime}
+
+\section{O que é o módulo datetime?}
+
+O módulo \textbf{datetime} fornece classes para manipulação de datas e horas. É o módulo padrão do Python para trabalhar com informações temporais.
+
+\section{Classes Principais}
+
+\begin{lstlisting}
+from datetime import datetime, date, time, timedelta
+
+# date - apenas data
+today = date.today()
+d = date(2024, 1, 15)
+print(d.year, d.month, d.day)
+
+# time - apenas hora
+t = time(14, 30, 45)
+print(t.hour, t.minute, t.second)
+
+# datetime - data e hora
+now = datetime.now()
+dt = datetime(2024, 1, 15, 14, 30, 45)
+print(dt.year, dt.month, dt.day)
+print(dt.hour, dt.minute, dt.second)
+
+# Extrair date e time
+print(dt.date())
+print(dt.time())
+\end{lstlisting}
+
+\section{Formatação e Parsing}
+
+\begin{lstlisting}
+from datetime import datetime
+
+dt = datetime(2024, 1, 15, 14, 30, 45)
+
+# Formatar (strftime)
+print(dt.strftime("%d/%m/%Y"))           # 15/01/2024
+print(dt.strftime("%d/%m/%Y %H:%M:%S"))  # 15/01/2024 14:30:45
+print(dt.isoformat())                     # 2024-01-15T14:30:45
+
+# Parse (strptime)
+dt = datetime.strptime("15/01/2024", "%d/%m/%Y")
+dt = datetime.strptime("15/01/2024 14:30:45", "%d/%m/%Y %H:%M:%S")
+dt = datetime.fromisoformat("2024-01-15T14:30:45")
+\end{lstlisting}
+
+\section{Códigos de Formatação}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Código} & \textbf{Significado} \\
+\midrule
+\code{\%Y} & Ano 4 dígitos (2024) \\
+\code{\%y} & Ano 2 dígitos (24) \\
+\code{\%m} & Mês (01-12) \\
+\code{\%d} & Dia (01-31) \\
+\code{\%H} & Hora 24h (00-23) \\
+\code{\%I} & Hora 12h (01-12) \\
+\code{\%M} & Minuto (00-59) \\
+\code{\%S} & Segundo (00-59) \\
+\code{\%A} & Dia da semana \\
+\code{\%B} & Mês por extenso \\
+\bottomrule
+\end{tabular}
+\caption{Códigos de formatação de data/hora}
+\end{table}
+
+\section{Aritmética com Datas (timedelta)}
+
+\begin{lstlisting}
+from datetime import datetime, timedelta
+
+now = datetime.now()
+
+# Adicionar tempo
+future = now + timedelta(days=7)
+future = now + timedelta(hours=3, minutes=30)
+
+# Subtrair tempo
+past = now - timedelta(days=30)
+
+# Diferenca entre datas
+dt1 = datetime(2024, 1, 1)
+dt2 = datetime(2024, 12, 31)
+
+diff = dt2 - dt1
+print(diff.days)           # 365
+print(diff.total_seconds()) # segundos totais
+\end{lstlisting}
+
+\section{Comparações}
+
+\begin{lstlisting}
+from datetime import datetime
+
+dt1 = datetime(2024, 1, 15)
+dt2 = datetime(2024, 6, 20)
+
+print(dt1 < dt2)   # True
+print(dt1 > dt2)   # False
+print(dt1 == dt2)  # False
+
+# min/max
+dates = [datetime(2024, 1, 1), datetime(2024, 6, 15), datetime(2024, 3, 10)]
+print(min(dates))
+print(max(dates))
+\end{lstlisting}
+
+\section{Exemplo: Calcular Idade}
+
+\begin{lstlisting}
+from datetime import date
+
+def calculate_age(birth_date: date) -> int:
+    """Calcula idade a partir da data de nascimento."""
+    today = date.today()
+    age = today.year - birth_date.year
+    
+    if (today.month, today.day) < (birth_date.month, birth_date.day):
+        age -= 1
+    
+    return age
+
+# Uso
+birth = date(1990, 5, 15)
+print(f"Idade: {calculate_age(birth)} anos")
+\end{lstlisting}
+

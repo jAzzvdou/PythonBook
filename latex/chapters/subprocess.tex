@@ -1,0 +1,524 @@
+\chapter{subprocess}
+
+\section{O que é o módulo subprocess?}
+
+O módulo \textbf{subprocess} permite executar processos externos, comandos do sistema e outros programas a partir do Python. É a forma recomendada de executar comandos shell, substituindo funções antigas como \code{os.system()} e \code{os.popen()}.
+
+\section{Função run() - O Básico}
+
+\begin{lstlisting}
+import subprocess
+
+# Executar comando simples
+result = subprocess.run(["ls", "-la"])
+print(result.returncode)  # 0 = sucesso
+
+# No Windows
+result = subprocess.run(["dir"], shell=True)
+
+# Verificar se executou com sucesso
+result = subprocess.run(["python", "--version"])
+if result.returncode == 0:
+    print("Comando executou com sucesso")
+\end{lstlisting}
+
+\section{Capturando Saída}
+
+\begin{lstlisting}
+import subprocess
+
+# Capturar stdout e stderr
+result = subprocess.run(
+    ["python", "--version"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)      # saida padrao
+print(result.stderr)      # saida de erro
+print(result.returncode)  # codigo de retorno
+
+# Alternativa mais antiga
+result = subprocess.run(
+    ["ls", "-la"],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    text=True
+)
+\end{lstlisting}
+
+\begin{tipbox}
+Use \code{text=True} para obter strings em vez de bytes. Equivalente a \code{encoding='utf-8'}.
+\end{tipbox}
+
+\section{Enviando Entrada}
+
+\begin{lstlisting}
+import subprocess
+
+# Enviar dados para stdin
+result = subprocess.run(
+    ["python", "-c", "print(input().upper())"],
+    input="hello world",
+    capture_output=True,
+    text=True
+)
+print(result.stdout)  # HELLO WORLD
+
+# Exemplo com grep
+result = subprocess.run(
+    ["grep", "error"],
+    input="line1\nerror found\nline3\n",
+    capture_output=True,
+    text=True
+)
+print(result.stdout)  # error found
+\end{lstlisting}
+
+\section{Opções Importantes}
+
+\begin{lstlisting}
+import subprocess
+
+# timeout - limite de tempo
+try:
+    result = subprocess.run(
+        ["sleep", "10"],
+        timeout=5
+    )
+except subprocess.TimeoutExpired:
+    print("Comando demorou demais!")
+
+# check - levantar excecao se falhar
+try:
+    result = subprocess.run(
+        ["ls", "arquivo_inexistente"],
+        check=True,
+        capture_output=True,
+        text=True
+    )
+except subprocess.CalledProcessError as e:
+    print(f"Erro: {e}")
+    print(f"Codigo: {e.returncode}")
+    print(f"Stderr: {e.stderr}")
+
+# shell - executar via shell
+result = subprocess.run(
+    "echo $HOME",
+    shell=True,
+    capture_output=True,
+    text=True
+)
+print(result.stdout)
+
+# cwd - mudar diretorio de trabalho
+result = subprocess.run(
+    ["ls"],
+    cwd="/tmp",
+    capture_output=True,
+    text=True
+)
+
+# env - variaveis de ambiente
+import os
+my_env = os.environ.copy()
+my_env["MY_VAR"] = "value"
+result = subprocess.run(
+    ["printenv", "MY_VAR"],
+    env=my_env,
+    capture_output=True,
+    text=True
+)
+\end{lstlisting}
+
+\begin{warningbox}
+Evite usar \code{shell=True} com entrada do usuário para prevenir vulnerabilidades de injeção de comandos.
+\end{warningbox}
+
+\section{Classe Popen - Controle Avançado}
+
+\begin{lstlisting}
+import subprocess
+
+# Iniciar processo sem bloquear
+process = subprocess.Popen(
+    ["python", "-c", "import time; time.sleep(5); print('done')"],
+    stdout=subprocess.PIPE,
+    text=True
+)
+
+# Verificar se ainda esta rodando
+if process.poll() is None:
+    print("Processo ainda em execucao")
+
+# Esperar terminar e obter saida
+stdout, stderr = process.communicate()
+print(stdout)
+
+# Ou usar wait()
+process = subprocess.Popen(["sleep", "2"])
+process.wait()
+print("Processo terminou")
+\end{lstlisting}
+
+\subsection{Comunicação com Processo}
+
+\begin{lstlisting}
+import subprocess
+
+# Enviar entrada e obter saida
+process = subprocess.Popen(
+    ["python", "-c", "print(input() + ' world')"],
+    stdin=subprocess.PIPE,
+    stdout=subprocess.PIPE,
+    text=True
+)
+
+stdout, stderr = process.communicate(input="hello")
+print(stdout)  # hello world
+\end{lstlisting}
+
+\subsection{Leitura em Tempo Real}
+
+\begin{lstlisting}
+import subprocess
+
+# Ler saida linha por linha em tempo real
+process = subprocess.Popen(
+    ["ping", "-c", "4", "google.com"],
+    stdout=subprocess.PIPE,
+    text=True
+)
+
+for line in process.stdout:
+    print(f">> {line.strip()}")
+
+process.wait()
+\end{lstlisting}
+
+\subsection{Timeout com Popen}
+
+\begin{lstlisting}
+import subprocess
+
+process = subprocess.Popen(["sleep", "100"])
+
+try:
+    process.wait(timeout=5)
+except subprocess.TimeoutExpired:
+    process.kill()  # ou process.terminate()
+    print("Processo encerrado por timeout")
+\end{lstlisting}
+
+\section{Pipes entre Processos}
+
+\begin{lstlisting}
+import subprocess
+
+# Equivalente a: ls -la | grep ".py"
+ls_process = subprocess.Popen(
+    ["ls", "-la"],
+    stdout=subprocess.PIPE
+)
+
+grep_process = subprocess.Popen(
+    ["grep", ".py"],
+    stdin=ls_process.stdout,
+    stdout=subprocess.PIPE,
+    text=True
+)
+
+ls_process.stdout.close()  # permitir SIGPIPE
+output, _ = grep_process.communicate()
+print(output)
+
+# Alternativa com shell (mais simples, menos seguro)
+result = subprocess.run(
+    "ls -la | grep '.py'",
+    shell=True,
+    capture_output=True,
+    text=True
+)
+print(result.stdout)
+\end{lstlisting}
+
+\section{Execução Assíncrona}
+
+\begin{lstlisting}
+import subprocess
+import asyncio
+
+async def run_command(cmd: list) -> str:
+    """Executa comando de forma assincrona."""
+    process = await asyncio.create_subprocess_exec(
+        *cmd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE
+    )
+    
+    stdout, stderr = await process.communicate()
+    return stdout.decode()
+
+async def main():
+    # Executar multiplos comandos em paralelo
+    results = await asyncio.gather(
+        run_command(["echo", "primeiro"]),
+        run_command(["echo", "segundo"]),
+        run_command(["echo", "terceiro"])
+    )
+    
+    for result in results:
+        print(result.strip())
+
+asyncio.run(main())
+\end{lstlisting}
+
+\section{Exemplos Práticos}
+
+\subsection{Executar Scripts Python}
+
+\begin{lstlisting}
+import subprocess
+import sys
+
+def run_python_script(script_path: str, *args) -> tuple:
+    """Executa script Python e retorna saida."""
+    result = subprocess.run(
+        [sys.executable, script_path, *args],
+        capture_output=True,
+        text=True
+    )
+    return result.stdout, result.stderr, result.returncode
+
+# Uso
+stdout, stderr, code = run_python_script("meu_script.py", "--verbose")
+if code == 0:
+    print(stdout)
+else:
+    print(f"Erro: {stderr}")
+\end{lstlisting}
+
+\subsection{Git via Subprocess}
+
+\begin{lstlisting}
+import subprocess
+
+def git_status() -> str:
+    """Retorna status do repositorio git."""
+    result = subprocess.run(
+        ["git", "status", "--short"],
+        capture_output=True,
+        text=True
+    )
+    return result.stdout
+
+def git_commit(message: str) -> bool:
+    """Faz commit com mensagem."""
+    subprocess.run(["git", "add", "."], check=True)
+    result = subprocess.run(
+        ["git", "commit", "-m", message],
+        capture_output=True,
+        text=True
+    )
+    return result.returncode == 0
+
+def git_log(n: int = 5) -> list:
+    """Retorna ultimos n commits."""
+    result = subprocess.run(
+        ["git", "log", f"-{n}", "--oneline"],
+        capture_output=True,
+        text=True
+    )
+    return result.stdout.strip().split("\n")
+
+# Uso
+print(git_status())
+print(git_log(3))
+\end{lstlisting}
+
+\subsection{Executar com Retry}
+
+\begin{lstlisting}
+import subprocess
+import time
+
+def run_with_retry(cmd: list, retries: int = 3, delay: float = 1.0):
+    """Executa comando com tentativas em caso de falha."""
+    last_error = None
+    
+    for attempt in range(retries):
+        try:
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=30
+            )
+            return result.stdout
+        except (subprocess.CalledProcessError, 
+                subprocess.TimeoutExpired) as e:
+            last_error = e
+            print(f"Tentativa {attempt + 1} falhou, tentando novamente...")
+            time.sleep(delay)
+    
+    raise last_error
+
+# Uso
+try:
+    output = run_with_retry(["curl", "https://api.example.com"])
+    print(output)
+except Exception as e:
+    print(f"Todas as tentativas falharam: {e}")
+\end{lstlisting}
+
+\subsection{Monitorar Processo}
+
+\begin{lstlisting}
+import subprocess
+import time
+
+def run_with_progress(cmd: list) -> int:
+    """Executa comando mostrando indicador de progresso."""
+    process = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True
+    )
+    
+    spinner = ['|', '/', '-', '\\']
+    idx = 0
+    
+    while process.poll() is None:
+        print(f"\rExecutando {spinner[idx]}", end="", flush=True)
+        idx = (idx + 1) % len(spinner)
+        time.sleep(0.1)
+    
+    print(f"\rConcluido! (codigo: {process.returncode})")
+    return process.returncode
+
+# Uso
+run_with_progress(["sleep", "3"])
+\end{lstlisting}
+
+\section{Compatibilidade Cross-Platform}
+
+\begin{lstlisting}
+import subprocess
+import sys
+import shutil
+
+def run_command_crossplatform(windows_cmd: str, unix_cmd: str) -> str:
+    """Executa comando apropriado para o sistema."""
+    if sys.platform == "win32":
+        cmd = windows_cmd
+        shell = True
+    else:
+        cmd = unix_cmd
+        shell = True
+    
+    result = subprocess.run(
+        cmd,
+        shell=shell,
+        capture_output=True,
+        text=True
+    )
+    return result.stdout
+
+# Listar arquivos
+output = run_command_crossplatform("dir", "ls -la")
+print(output)
+
+# Verificar se comando existe
+def command_exists(cmd: str) -> bool:
+    return shutil.which(cmd) is not None
+
+if command_exists("git"):
+    subprocess.run(["git", "--version"])
+\end{lstlisting}
+
+\section{Segurança}
+
+\begin{lstlisting}
+import subprocess
+import shlex
+
+# ERRADO - vulneravel a injecao
+user_input = "arquivo.txt; rm -rf /"
+subprocess.run(f"cat {user_input}", shell=True)  # PERIGO!
+
+# CORRETO - usar lista de argumentos
+user_input = "arquivo.txt"
+subprocess.run(["cat", user_input])  # seguro
+
+# Se precisar usar shell, sanitize a entrada
+user_input = "arquivo.txt"
+safe_input = shlex.quote(user_input)
+subprocess.run(f"cat {safe_input}", shell=True)
+
+# Validar entrada
+import os
+def safe_read_file(filename: str) -> str:
+    # Validar que e um arquivo valido
+    if not os.path.isfile(filename):
+        raise ValueError("Arquivo invalido")
+    if ".." in filename:
+        raise ValueError("Path traversal detectado")
+    
+    result = subprocess.run(
+        ["cat", filename],
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    return result.stdout
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função/Classe} & \textbf{Descrição} \\
+\midrule
+\code{run()} & Executa comando e espera terminar \\
+\code{Popen()} & Executa comando com controle avançado \\
+\code{communicate()} & Envia entrada e obtém saída \\
+\code{wait()} & Espera processo terminar \\
+\code{poll()} & Verifica se processo terminou \\
+\code{kill()} & Encerra processo (SIGKILL) \\
+\code{terminate()} & Termina processo (SIGTERM) \\
+\code{capture\_output} & Captura stdout e stderr \\
+\code{check} & Levanta exceção se falhar \\
+\code{timeout} & Limite de tempo de execução \\
+\code{text} & Retorna strings em vez de bytes \\
+\code{shell} & Executa via shell \\
+\code{cwd} & Define diretório de trabalho \\
+\code{env} & Define variáveis de ambiente \\
+\bottomrule
+\end{tabular}
+\caption{Funções e opções principais do subprocess}
+\end{table}
+
+\section{subprocess vs os.system}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Característica} & \textbf{os.system} & \textbf{subprocess} \\
+\midrule
+Capturar saída & Não & Sim \\
+Enviar entrada & Não & Sim \\
+Timeout & Não & Sim \\
+Segurança & Baixa & Alta \\
+Flexibilidade & Baixa & Alta \\
+Recomendado & Não & Sim \\
+\bottomrule
+\end{tabular}
+\caption{Comparação entre os.system e subprocess}
+\end{table}
+
+

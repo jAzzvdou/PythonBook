@@ -1,0 +1,90 @@
+\chapter{docx2pdf}
+
+\section{O que é o docx2pdf?}
+
+\textbf{docx2pdf} é uma biblioteca simples para converter documentos Word (.docx) para PDF usando o Microsoft Word (Windows) ou LibreOffice (Linux/Mac).
+
+\subsection{Instalação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install docx2pdf
+\end{lstlisting}
+
+\section{Uso Básico}
+
+\begin{lstlisting}
+from docx2pdf import convert
+
+# Converter um arquivo
+convert("documento.docx")  # gera documento.pdf
+
+# Especificar nome de saida
+convert("documento.docx", "saida.pdf")
+
+# Converter pasta inteira
+convert("pasta_entrada/", "pasta_saida/")
+\end{lstlisting}
+
+\section{Conversão em Lote}
+
+\begin{lstlisting}
+from docx2pdf import convert
+from pathlib import Path
+
+def convert_all_docx(input_dir: str, output_dir: str):
+    """Converte todos os .docx de uma pasta."""
+    input_path = Path(input_dir)
+    output_path = Path(output_dir)
+    output_path.mkdir(exist_ok=True)
+    
+    for docx_file in input_path.glob("*.docx"):
+        pdf_file = output_path / docx_file.with_suffix(".pdf").name
+        convert(str(docx_file), str(pdf_file))
+        print(f"Convertido: {docx_file.name}")
+
+# Uso
+convert_all_docx("documentos/", "pdfs/")
+\end{lstlisting}
+
+\section{Pipeline: Template para PDF}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate
+from docx2pdf import convert
+from pathlib import Path
+import os
+
+def generate_pdf_from_template(
+    template_path: str,
+    context: dict,
+    output_pdf: str
+):
+    """Gera PDF a partir de template Word."""
+    # Arquivo temporario
+    temp_docx = "temp_output.docx"
+    
+    # Renderizar template
+    doc = DocxTemplate(template_path)
+    doc.render(context)
+    doc.save(temp_docx)
+    
+    # Converter para PDF
+    convert(temp_docx, output_pdf)
+    
+    # Limpar temporario
+    os.remove(temp_docx)
+    
+    print(f"PDF gerado: {output_pdf}")
+
+# Uso
+context = {
+    "nome": "Joao Silva",
+    "data": "15/01/2024"
+}
+generate_pdf_from_template("template.docx", context, "contrato.pdf")
+\end{lstlisting}
+
+\begin{warningbox}
+\textbf{Requisitos}: No Windows, requer Microsoft Word instalado. No Linux/Mac, requer LibreOffice.
+\end{warningbox}
+

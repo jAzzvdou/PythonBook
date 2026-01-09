@@ -1,0 +1,122 @@
+\chapter{sys}
+
+\section{O que é o módulo sys?}
+
+O módulo \textbf{sys} fornece acesso a variáveis e funções específicas do interpretador Python. Permite acessar argumentos de linha de comando, caminhos de módulos e controlar a execução do programa.
+
+\section{Informações do Sistema}
+
+\begin{lstlisting}
+import sys
+
+# Versao do Python
+print(sys.version)
+print(sys.version_info)
+
+# Verificar versao
+if sys.version_info >= (3, 10):
+    print("Python 3.10 ou superior")
+
+# Plataforma
+print(sys.platform)  # 'win32', 'linux', 'darwin'
+
+# Executavel Python
+print(sys.executable)
+
+# Encoding padrao
+print(sys.getdefaultencoding())
+\end{lstlisting}
+
+\section{Argumentos de Linha de Comando}
+
+\begin{lstlisting}
+import sys
+
+# sys.argv e uma lista com os argumentos
+print(f"Script: {sys.argv[0]}")
+print(f"Argumentos: {sys.argv[1:]}")
+
+# Exemplo: python script.py arg1 arg2
+# sys.argv = ['script.py', 'arg1', 'arg2']
+\end{lstlisting}
+
+\section{Caminhos de Módulos}
+
+\begin{lstlisting}
+import sys
+
+# Lista de diretorios onde Python busca modulos
+for path in sys.path:
+    print(path)
+
+# Adicionar diretorio ao path
+sys.path.append("/meu/diretorio/modulos")
+sys.path.insert(0, "/meu/diretorio/prioritario")
+\end{lstlisting}
+
+\section{Entrada e Saída Padrão}
+
+\begin{lstlisting}
+import sys
+
+# Escrever na saida padrao
+sys.stdout.write("Mensagem normal\n")
+
+# Escrever na saida de erros
+sys.stderr.write("Mensagem de erro\n")
+
+# Redirecionar saida para arquivo
+original_stdout = sys.stdout
+with open("output.txt", "w") as f:
+    sys.stdout = f
+    print("Isso vai para o arquivo")
+sys.stdout = original_stdout
+\end{lstlisting}
+
+\section{Controle de Execução}
+
+\begin{lstlisting}
+import sys
+
+# Encerrar com codigo de saida
+# 0 = sucesso, != 0 = erro
+
+def main():
+    try:
+        result = process_data()
+        if not result:
+            sys.exit(1)
+        sys.exit(0)
+    except Exception as e:
+        print(f"Erro: {e}", file=sys.stderr)
+        sys.exit(2)
+\end{lstlisting}
+
+\section{Informações de Memória}
+
+\begin{lstlisting}
+import sys
+
+# Tamanho de um objeto em bytes
+x = [1, 2, 3, 4, 5]
+print(f"Tamanho da lista: {sys.getsizeof(x)} bytes")
+
+# Tamanho de diferentes tipos
+print(f"int: {sys.getsizeof(1)} bytes")
+print(f"str: {sys.getsizeof('hello')} bytes")
+print(f"list vazia: {sys.getsizeof([])} bytes")
+print(f"dict vazio: {sys.getsizeof({})} bytes")
+\end{lstlisting}
+
+\section{Recursão}
+
+\begin{lstlisting}
+import sys
+
+# Limite de recursao
+print(f"Limite atual: {sys.getrecursionlimit()}")
+
+# Aumentar limite (cuidado!)
+sys.setrecursionlimit(2000)
+\end{lstlisting}
+

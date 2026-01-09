@@ -1,0 +1,171 @@
+\chapter{Arrow}
+
+\section{O que é o Arrow?}
+
+\textbf{Arrow} é uma biblioteca para manipulação de datas e horas de forma mais amigável que o módulo \code{datetime} padrão. Oferece uma API mais simples e suporte nativo a timezones.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install arrow
+\end{lstlisting}
+
+\begin{lstlisting}
+import arrow
+\end{lstlisting}
+
+\section{Criando Datas}
+
+\begin{lstlisting}
+import arrow
+
+# Data/hora atual
+now = arrow.now()
+utc = arrow.utcnow()
+
+# Data especifica
+dt = arrow.Arrow(2024, 1, 15, 14, 30, 0)
+
+# A partir de timestamp
+dt = arrow.Arrow.fromtimestamp(1705329000)
+
+# A partir de string
+dt = arrow.get("2024-01-15")
+dt = arrow.get("15/01/2024", "DD/MM/YYYY")
+dt = arrow.get("January 15, 2024", "MMMM D, YYYY")
+
+# A partir de datetime
+from datetime import datetime
+dt = arrow.get(datetime.now())
+\end{lstlisting}
+
+\section{Formatação}
+
+\begin{lstlisting}
+import arrow
+
+dt = arrow.now()
+
+# Formato padrao ISO
+print(dt.isoformat())
+
+# Formato customizado
+print(dt.format("DD/MM/YYYY"))           # 15/01/2024
+print(dt.format("YYYY-MM-DD HH:mm:ss"))  # 2024-01-15 14:30:00
+print(dt.format("dddd, D [de] MMMM"))    # Monday, 15 de January
+
+# Humanizado
+print(dt.humanize())                     # "just now"
+print(dt.humanize(locale="pt_BR"))       # "agora mesmo"
+\end{lstlisting}
+
+\section{Manipulação}
+
+\begin{lstlisting}
+import arrow
+
+dt = arrow.now()
+
+# Shift (adicionar/subtrair)
+future = dt.shift(days=7)
+future = dt.shift(hours=3, minutes=30)
+past = dt.shift(months=-1)
+past = dt.shift(years=-1, days=15)
+
+# Replace (substituir)
+new_dt = dt.replace(hour=0, minute=0, second=0)
+new_dt = dt.replace(year=2025)
+
+# Inicio/fim de periodo
+start_of_day = dt.floor("day")
+end_of_day = dt.ceil("day")
+start_of_month = dt.floor("month")
+start_of_year = dt.floor("year")
+\end{lstlisting}
+
+\section{Timezones}
+
+\begin{lstlisting}
+import arrow
+
+# Com timezone
+dt = arrow.now("America/Sao_Paulo")
+dt = arrow.now("US/Eastern")
+dt = arrow.now("Europe/London")
+
+# Converter timezone
+utc = arrow.utcnow()
+sp = utc.to("America/Sao_Paulo")
+ny = utc.to("US/New_York")
+
+print(f"UTC: {utc}")
+print(f"SP: {sp}")
+print(f"NY: {ny}")
+\end{lstlisting}
+
+\section{Comparações}
+
+\begin{lstlisting}
+import arrow
+
+dt1 = arrow.get("2024-01-15")
+dt2 = arrow.get("2024-06-20")
+
+# Comparacoes
+print(dt1 < dt2)   # True
+print(dt1 == dt2)  # False
+
+# Diferenca
+diff = dt2 - dt1
+print(diff.days)   # 157
+
+# Entre datas
+dt = arrow.now()
+start = arrow.get("2024-01-01")
+end = arrow.get("2024-12-31")
+
+if start <= dt <= end:
+    print("Esta no periodo")
+\end{lstlisting}
+
+\section{Intervalos e Ranges}
+
+\begin{lstlisting}
+import arrow
+
+start = arrow.get("2024-01-01")
+end = arrow.get("2024-01-31")
+
+# Range de datas
+for day in arrow.Arrow.range("day", start, end):
+    print(day.format("YYYY-MM-DD"))
+
+# Span (intervalo)
+week_start, week_end = arrow.now().span("week")
+month_start, month_end = arrow.now().span("month")
+\end{lstlisting}
+
+\section{Propriedades}
+
+\begin{lstlisting}
+import arrow
+
+dt = arrow.now()
+
+# Componentes
+print(dt.year)
+print(dt.month)
+print(dt.day)
+print(dt.hour)
+print(dt.minute)
+print(dt.second)
+
+# Dia da semana
+print(dt.weekday())       # 0 = segunda
+print(dt.isoweekday())    # 1 = segunda
+
+# Timestamp
+print(dt.timestamp())
+print(dt.float_timestamp)
+\end{lstlisting}
+

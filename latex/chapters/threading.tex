@@ -1,0 +1,203 @@
+\chapter{threading}
+
+\section{O que é o módulo threading?}
+
+O módulo \textbf{threading} permite criar e gerenciar threads em Python. Threads são úteis para executar tarefas em paralelo, especialmente operações I/O-bound.
+
+\begin{warningbox}
+\textbf{GIL}: Python tem o Global Interpreter Lock, que limita a execução real paralela de código Python. Para CPU-bound, use \code{multiprocessing}.
+\end{warningbox}
+
+\section{Criando Threads}
+
+\begin{lstlisting}
+import threading
+import time
+
+def task(name: str, duration: int) -> None:
+    print(f"{name} iniciando...")
+    time.sleep(duration)
+    print(f"{name} finalizado")
+
+# Criar threads
+thread1 = threading.Thread(target=task, args=("Thread-1", 2))
+thread2 = threading.Thread(target=task, args=("Thread-2", 3))
+
+# Iniciar threads
+thread1.start()
+thread2.start()
+
+# Aguardar conclusao
+thread1.join()
+thread2.join()
+
+print("Todas as threads finalizaram!")
+\end{lstlisting}
+
+\section{Usando Classe}
+
+\begin{lstlisting}
+import threading
+import time
+
+class MyThread(threading.Thread):
+    def __init__(self, name: str, duration: int):
+        super().__init__()
+        self.name = name
+        self.duration = duration
+    
+    def run(self) -> None:
+        print(f"{self.name} iniciando...")
+        time.sleep(self.duration)
+        print(f"{self.name} finalizado")
+
+# Usar
+thread1 = MyThread("Worker-1", 2)
+thread2 = MyThread("Worker-2", 3)
+
+thread1.start()
+thread2.start()
+
+thread1.join()
+thread2.join()
+\end{lstlisting}
+
+\section{Sincronização com Lock}
+
+\begin{lstlisting}
+import threading
+
+counter = 0
+lock = threading.Lock()
+
+def increment():
+    global counter
+    for _ in range(100000):
+        with lock:
+            counter += 1
+
+threads = [threading.Thread(target=increment) for _ in range(5)]
+
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+
+print(f"Counter: {counter}")  # 500000
+\end{lstlisting}
+
+\section{Event - Comunicação entre Threads}
+
+\begin{lstlisting}
+import threading
+import time
+
+event = threading.Event()
+
+def waiter():
+    print("Waiter: aguardando sinal...")
+    event.wait()
+    print("Waiter: sinal recebido!")
+
+def setter():
+    print("Setter: preparando...")
+    time.sleep(2)
+    print("Setter: enviando sinal!")
+    event.set()
+
+t1 = threading.Thread(target=waiter)
+t2 = threading.Thread(target=setter)
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+\end{lstlisting}
+
+\section{ThreadPoolExecutor}
+
+\begin{lstlisting}
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import time
+
+def process_item(item: int) -> int:
+    time.sleep(0.5)
+    return item * 2
+
+# Pool de threads
+with ThreadPoolExecutor(max_workers=4) as executor:
+    # Map (paralelo)
+    items = [1, 2, 3, 4, 5]
+    results = list(executor.map(process_item, items))
+    print(f"Resultados: {results}")
+    
+    # Submit individual
+    futures = [executor.submit(process_item, i) for i in range(10)]
+    for future in as_completed(futures):
+        print(f"Completou: {future.result()}")
+\end{lstlisting}
+
+\section{Exemplo: Download Paralelo}
+
+\begin{lstlisting}
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import requests
+import time
+
+def download_url(url: str) -> tuple:
+    try:
+        start = time.time()
+        response = requests.get(url, timeout=10)
+        elapsed = time.time() - start
+        return url, response.status_code, elapsed
+    except Exception as e:
+        return url, str(e), 0
+
+urls = [
+    "https://www.google.com",
+    "https://www.github.com",
+    "https://www.python.org",
+]
+
+with ThreadPoolExecutor(max_workers=3) as executor:
+    futures = {executor.submit(download_url, url): url for url in urls}
+    
+    for future in as_completed(futures):
+        url, status, elapsed = future.result()
+        print(f"{url}: {status} ({elapsed:.2f}s)")
+\end{lstlisting}
+
+\section{Thread-Safe Queue}
+
+\begin{lstlisting}
+import threading
+import queue
+import time
+
+task_queue = queue.Queue()
+
+def producer():
+    for i in range(10):
+        task_queue.put(i)
+        time.sleep(0.1)
+    task_queue.put(None)
+
+def consumer():
+    while True:
+        item = task_queue.get()
+        if item is None:
+            break
+        print(f"Processando: {item}")
+        task_queue.task_done()
+
+prod = threading.Thread(target=producer)
+cons = threading.Thread(target=consumer)
+
+prod.start()
+cons.start()
+
+prod.join()
+cons.join()
+\end{lstlisting}
+

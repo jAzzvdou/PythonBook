@@ -1,0 +1,444 @@
+\chapter{NumPy}
+
+\section{O que é o NumPy?}
+
+\textbf{NumPy} (Numerical Python) é a biblioteca fundamental para computação científica em Python. Ela fornece suporte para arrays multidimensionais, funções matemáticas de alto desempenho e ferramentas para integração com C/C++ e Fortran.
+
+\subsection{Por que usar NumPy?}
+
+\begin{itemize}
+    \item \textbf{Performance}: Operações vetorizadas são muito mais rápidas que loops Python
+    \item \textbf{Memória}: Arrays NumPy usam menos memória que listas Python
+    \item \textbf{Funcionalidade}: Milhares de funções matemáticas e científicas
+    \item \textbf{Base}: É a fundação para Pandas, SciPy, Scikit-learn e muitas outras bibliotecas
+\end{itemize}
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install numpy
+\end{lstlisting}
+
+\begin{lstlisting}
+import numpy as np
+\end{lstlisting}
+
+\section{Criação de Arrays}
+
+\subsection{A partir de Listas}
+
+\begin{lstlisting}
+import numpy as np
+
+# Array 1D
+arr1d: np.ndarray = np.array([1, 2, 3, 4, 5])
+print(arr1d)  # [1 2 3 4 5]
+
+# Array 2D (matriz)
+arr2d: np.ndarray = np.array([
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+])
+print(arr2d)
+# [[1 2 3]
+#  [4 5 6]
+#  [7 8 9]]
+
+# Array 3D
+arr3d: np.ndarray = np.array([
+    [[1, 2], [3, 4]],
+    [[5, 6], [7, 8]]
+])
+\end{lstlisting}
+
+\subsection{Funções de Criação}
+
+\begin{lstlisting}
+import numpy as np
+
+# Zeros
+zeros: np.ndarray = np.zeros((3, 4))      # matriz 3x4 de zeros
+zeros_int: np.ndarray = np.zeros((3, 4), dtype=int)
+
+# Uns
+ones: np.ndarray = np.ones((2, 3))        # matriz 2x3 de uns
+
+# Valor especifico
+full: np.ndarray = np.full((2, 2), 7)     # matriz 2x2 preenchida com 7
+
+# Matriz identidade
+identity: np.ndarray = np.eye(3)          # matriz identidade 3x3
+
+# Array vazio
+empty: np.ndarray = np.empty((2, 3))
+
+# Copia de outro array
+original: np.ndarray = np.array([1, 2, 3])
+copy: np.ndarray = np.copy(original)
+\end{lstlisting}
+
+\subsection{Sequências}
+
+\begin{lstlisting}
+import numpy as np
+
+# arange - similar ao range do Python
+arr: np.ndarray = np.arange(0, 10, 2)     # [0 2 4 6 8]
+arr = np.arange(10)                        # [0 1 2 3 4 5 6 7 8 9]
+
+# linspace - N valores espacados uniformemente
+arr = np.linspace(0, 1, 5)                # [0.   0.25 0.5  0.75 1.  ]
+arr = np.linspace(0, 10, 11)              # [0 1 2 3 4 5 6 7 8 9 10]
+
+# logspace - escala logaritmica
+arr = np.logspace(0, 2, 5)                # [1. 3.16... 10. 31.6... 100.]
+\end{lstlisting}
+
+\subsection{Arrays Aleatórios}
+
+\begin{lstlisting}
+import numpy as np
+
+# Semente para reprodutibilidade
+np.random.seed(42)
+
+# Valores aleatorios entre 0 e 1
+rand: np.ndarray = np.random.rand(3, 3)
+
+# Distribuicao normal (media 0, desvio 1)
+randn: np.ndarray = np.random.randn(3, 3)
+
+# Inteiros aleatorios
+randint: np.ndarray = np.random.randint(0, 10, size=(3, 3))
+
+# Escolha aleatoria
+arr: np.ndarray = np.array([1, 2, 3, 4, 5])
+choice: np.ndarray = np.random.choice(arr, size=3, replace=False)
+
+# Embaralhar array
+np.random.shuffle(arr)
+\end{lstlisting}
+
+\section{Propriedades do Array}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.array([
+    [1, 2, 3, 4],
+    [5, 6, 7, 8],
+    [9, 10, 11, 12]
+])
+
+# Dimensoes
+print(arr.ndim)      # 2 (numero de dimensoes)
+print(arr.shape)     # (3, 4) (linhas, colunas)
+print(arr.size)      # 12 (total de elementos)
+
+# Tipo de dados
+print(arr.dtype)     # int64
+
+# Bytes
+print(arr.itemsize)  # 8 (bytes por elemento)
+print(arr.nbytes)    # 96 (total de bytes)
+\end{lstlisting}
+
+\section{Indexação e Fatiamento}
+
+\subsection{Array 1D}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+
+# Indexacao basica
+print(arr[0])        # 0 (primeiro)
+print(arr[-1])       # 9 (ultimo)
+
+# Fatiamento [inicio:fim:passo]
+print(arr[2:5])      # [2 3 4]
+print(arr[:5])       # [0 1 2 3 4]
+print(arr[5:])       # [5 6 7 8 9]
+print(arr[::2])      # [0 2 4 6 8] (passo 2)
+print(arr[::-1])     # [9 8 7 6 5 4 3 2 1 0] (invertido)
+\end{lstlisting}
+
+\subsection{Array 2D}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.array([
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+])
+
+# Indexacao [linha, coluna]
+print(arr[0, 0])     # 1
+print(arr[1, 2])     # 6
+print(arr[-1, -1])   # 9
+
+# Selecionar linha inteira
+print(arr[0])        # [1 2 3]
+print(arr[0, :])     # [1 2 3]
+
+# Selecionar coluna inteira
+print(arr[:, 0])     # [1 4 7]
+print(arr[:, -1])    # [3 6 9]
+
+# Submatriz
+print(arr[0:2, 1:3])
+# [[2 3]
+#  [5 6]]
+\end{lstlisting}
+
+\subsection{Indexação Booleana}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+
+# Criar mascara booleana
+mask: np.ndarray = arr > 5
+print(mask)  # [False False False False False True True True True True]
+
+# Aplicar mascara
+print(arr[mask])     # [6 7 8 9 10]
+print(arr[arr > 5])  # [6 7 8 9 10]
+
+# Condicoes combinadas
+print(arr[(arr > 3) & (arr < 8)])  # [4 5 6 7]
+print(arr[(arr < 3) | (arr > 8)])  # [1 2 9 10]
+\end{lstlisting}
+
+\section{Operações Matemáticas}
+
+\subsection{Operações Elemento a Elemento}
+
+\begin{lstlisting}
+import numpy as np
+
+a: np.ndarray = np.array([1, 2, 3, 4])
+b: np.ndarray = np.array([5, 6, 7, 8])
+
+# Aritmetica basica
+print(a + b)      # [6 8 10 12]
+print(a - b)      # [-4 -4 -4 -4]
+print(a * b)      # [5 12 21 32]
+print(a / b)      # [0.2 0.33 0.43 0.5]
+print(a ** 2)     # [1 4 9 16]
+print(np.sqrt(a)) # [1. 1.41 1.73 2.]
+
+# Operacoes com escalar
+print(a + 10)     # [11 12 13 14]
+print(a * 2)      # [2 4 6 8]
+\end{lstlisting}
+
+\subsection{Funções Estatísticas}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+
+# Estatisticas globais
+print(np.sum(arr))       # 45
+print(np.mean(arr))      # 5.0
+print(np.median(arr))    # 5.0
+print(np.std(arr))       # 2.58
+print(np.var(arr))       # 6.67
+print(np.min(arr))       # 1
+print(np.max(arr))       # 9
+
+# Por eixo
+print(np.sum(arr, axis=0))   # [12 15 18] (soma por coluna)
+print(np.sum(arr, axis=1))   # [6 15 24] (soma por linha)
+print(np.mean(arr, axis=0))  # [4. 5. 6.] (media por coluna)
+\end{lstlisting}
+
+\section{Álgebra Linear}
+
+\begin{lstlisting}
+import numpy as np
+
+A: np.ndarray = np.array([[1, 2], [3, 4]])
+B: np.ndarray = np.array([[5, 6], [7, 8]])
+
+# Multiplicacao de matrizes
+print(np.dot(A, B))
+print(A @ B)
+# [[19 22]
+#  [43 50]]
+
+# Transposta
+print(A.T)
+# [[1 3]
+#  [2 4]]
+
+# Determinante
+print(np.linalg.det(A))  # -2.0
+
+# Inversa
+print(np.linalg.inv(A))
+# [[-2.   1. ]
+#  [ 1.5 -0.5]]
+
+# Autovalores e autovetores
+eigenvalues, eigenvectors = np.linalg.eig(A)
+print(eigenvalues)   # [-0.37  5.37]
+
+# Resolver sistema linear Ax = b
+b = np.array([1, 2])
+x = np.linalg.solve(A, b)
+print(x)  # [0. 0.5]
+\end{lstlisting}
+
+\section{Manipulação de Arrays}
+
+\subsection{Reshape}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.arange(12)
+print(arr)  # [0 1 2 3 4 5 6 7 8 9 10 11]
+
+# Reshape
+reshaped: np.ndarray = arr.reshape(3, 4)
+print(reshaped)
+# [[ 0  1  2  3]
+#  [ 4  5  6  7]
+#  [ 8  9 10 11]]
+
+reshaped = arr.reshape(2, 2, 3)
+
+# Flatten - voltar para 1D
+flat: np.ndarray = reshaped.flatten()
+flat = reshaped.ravel()
+\end{lstlisting}
+
+\subsection{Concatenação}
+
+\begin{lstlisting}
+import numpy as np
+
+a: np.ndarray = np.array([[1, 2], [3, 4]])
+b: np.ndarray = np.array([[5, 6], [7, 8]])
+
+# Vertical (empilhar)
+v = np.vstack([a, b])
+# [[1 2]
+#  [3 4]
+#  [5 6]
+#  [7 8]]
+
+# Horizontal (lado a lado)
+h = np.hstack([a, b])
+# [[1 2 5 6]
+#  [3 4 7 8]]
+
+# Concatenate generico
+np.concatenate([a, b], axis=0)  # vertical
+np.concatenate([a, b], axis=1)  # horizontal
+\end{lstlisting}
+
+\subsection{Split}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.arange(12).reshape(3, 4)
+
+# Dividir em partes iguais
+parts = np.split(arr, 3, axis=0)  # 3 partes verticais
+
+# Dividir horizontal
+parts = np.hsplit(arr, 2)  # 2 partes horizontais
+
+# Dividir vertical
+arr6 = np.arange(12).reshape(6, 2)
+parts = np.vsplit(arr6, 3)  # 3 partes
+\end{lstlisting}
+
+\section{Broadcasting}
+
+Broadcasting permite operações entre arrays de diferentes formas.
+
+\begin{lstlisting}
+import numpy as np
+
+# Array + escalar
+arr: np.ndarray = np.array([1, 2, 3])
+print(arr + 10)  # [11 12 13]
+
+# Matriz + vetor (broadcasting)
+matrix: np.ndarray = np.array([[1, 2, 3], [4, 5, 6]])
+vector: np.ndarray = np.array([10, 20, 30])
+
+print(matrix + vector)
+# [[11 22 33]
+#  [14 25 36]]
+
+# Vetor coluna + vetor linha
+col: np.ndarray = np.array([[1], [2], [3]])
+row: np.ndarray = np.array([10, 20, 30])
+
+print(col + row)
+# [[11 21 31]
+#  [12 22 32]
+#  [13 23 33]]
+\end{lstlisting}
+
+\section{Funções Úteis}
+
+\begin{lstlisting}
+import numpy as np
+
+arr: np.ndarray = np.array([3, 1, 4, 1, 5, 9, 2, 6])
+
+# Ordenacao
+print(np.sort(arr))          # [1 1 2 3 4 5 6 9]
+print(np.argsort(arr))       # [1 3 6 0 2 4 7 5] (indices)
+
+# Unicos
+print(np.unique(arr))        # [1 2 3 4 5 6 9]
+
+# Where - condicional
+result = np.where(arr > 3, arr, 0)
+print(result)                # [0 0 4 0 5 9 0 6]
+
+# Clip - limitar valores
+print(np.clip(arr, 2, 6))    # [3 2 4 2 5 6 2 6]
+
+# Argmax/Argmin - indice do max/min
+print(np.argmax(arr))        # 5
+print(np.argmin(arr))        # 1
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{np.array()} & Criar array \\
+\code{np.zeros()} & Array de zeros \\
+\code{np.ones()} & Array de uns \\
+\code{np.arange()} & Sequência de números \\
+\code{np.linspace()} & Números espaçados \\
+\code{np.reshape()} & Mudar forma \\
+\code{np.sum()} & Soma \\
+\code{np.mean()} & Média \\
+\code{np.dot()} & Produto matricial \\
+\code{np.linalg.inv()} & Matriz inversa \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do NumPy}
+\end{table}
+

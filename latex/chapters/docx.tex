@@ -1,0 +1,159 @@
+\chapter{python-docx}
+
+\section{O que é o python-docx?}
+
+\textbf{python-docx} é uma biblioteca para criar e manipular documentos Microsoft Word (.docx) em Python.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install python-docx
+\end{lstlisting}
+
+\begin{lstlisting}
+from docx import Document
+from docx.shared import Inches, Pt, Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+\end{lstlisting}
+
+\section{Criando Documentos}
+
+\begin{lstlisting}
+from docx import Document
+
+# Novo documento
+doc = Document()
+
+# Abrir existente
+doc = Document("documento.docx")
+
+# Adicionar paragrafo
+doc.add_paragraph("Este e um paragrafo simples.")
+
+# Adicionar titulo
+doc.add_heading("Titulo Principal", level=0)
+doc.add_heading("Subtitulo", level=1)
+
+# Salvar
+doc.save("saida.docx")
+\end{lstlisting}
+
+\section{Formatação de Texto}
+
+\begin{lstlisting}
+from docx import Document
+from docx.shared import Pt
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+doc = Document()
+
+# Paragrafo com formatacao
+para = doc.add_paragraph()
+
+# Adicionar runs (trechos de texto)
+run1 = para.add_run("Texto normal. ")
+run2 = para.add_run("Texto em negrito. ")
+run2.bold = True
+run3 = para.add_run("Texto em italico.")
+run3.italic = True
+
+# Fonte e tamanho
+run = para.add_run("Texto grande")
+run.font.size = Pt(16)
+run.font.name = "Arial"
+
+# Alinhamento
+para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+doc.save("formatado.docx")
+\end{lstlisting}
+
+\section{Tabelas}
+
+\begin{lstlisting}
+from docx import Document
+from docx.shared import Inches
+
+doc = Document()
+
+# Criar tabela
+table = doc.add_table(rows=3, cols=3)
+table.style = "Table Grid"
+
+# Preencher celulas
+for i, row in enumerate(table.rows):
+    for j, cell in enumerate(row.cells):
+        cell.text = f"Linha {i+1}, Coluna {j+1}"
+
+# Adicionar linha
+row = table.add_row()
+row.cells[0].text = "Nova celula"
+
+# Mesclar celulas
+table.cell(0, 0).merge(table.cell(0, 2))
+
+doc.save("tabela.docx")
+\end{lstlisting}
+
+\section{Imagens}
+
+\begin{lstlisting}
+from docx import Document
+from docx.shared import Inches, Cm
+
+doc = Document()
+
+# Adicionar imagem
+doc.add_picture("imagem.png", width=Inches(4))
+doc.add_picture("foto.jpg", width=Cm(10))
+
+doc.save("com_imagem.docx")
+\end{lstlisting}
+
+\section{Listas}
+
+\begin{lstlisting}
+from docx import Document
+
+doc = Document()
+
+# Lista com marcadores
+doc.add_paragraph("Item 1", style="List Bullet")
+doc.add_paragraph("Item 2", style="List Bullet")
+
+# Lista numerada
+doc.add_paragraph("Primeiro", style="List Number")
+doc.add_paragraph("Segundo", style="List Number")
+
+doc.save("listas.docx")
+\end{lstlisting}
+
+\section{Exemplo: Relatório}
+
+\begin{lstlisting}
+from docx import Document
+from docx.shared import Pt, Inches
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+def create_report(title: str, content: list, output: str):
+    doc = Document()
+    
+    # Titulo
+    heading = doc.add_heading(title, level=0)
+    heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    
+    # Conteudo
+    for section in content:
+        doc.add_heading(section["title"], level=1)
+        doc.add_paragraph(section["text"])
+    
+    doc.save(output)
+
+# Uso
+content = [
+    {"title": "Introducao", "text": "Texto da introducao..."},
+    {"title": "Desenvolvimento", "text": "Texto do desenvolvimento..."},
+]
+create_report("Meu Relatorio", content, "relatorio.docx")
+\end{lstlisting}
+

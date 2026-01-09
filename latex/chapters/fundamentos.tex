@@ -1,0 +1,875 @@
+\chapter{Fundamentos de Python}
+
+\section{Introdução}
+
+Este capítulo cobre os fundamentos da linguagem Python: variáveis, tipos de dados, estruturas de controle, funções, orientação a objetos e tratamento de exceções.
+
+\section{Variáveis e Tipos de Dados}
+
+Python é uma linguagem de \textbf{tipagem dinâmica}, mas podemos usar type hints para documentação.
+
+\subsection{Declaração de Variáveis}
+
+\begin{lstlisting}
+# Declaracao simples
+name = "Joao"
+age = 30
+price = 19.99
+is_active = True
+
+# Com type hints (recomendado)
+name: str = "Joao"
+age: int = 30
+price: float = 19.99
+is_active: bool = True
+\end{lstlisting}
+
+\subsection{String (str)}
+
+Texto - sequência de caracteres.
+
+\begin{lstlisting}
+# Criacao
+message: str = "Hello, World!"
+multiline: str = """
+Texto em
+multiplas linhas
+"""
+
+# Operacoes comuns
+text: str = "  Python Programming  "
+
+text.lower()           # "  python programming  "
+text.upper()           # "  PYTHON PROGRAMMING  "
+text.strip()           # "Python Programming"
+text.replace("P", "J") # "  Jython Jrogramming  "
+text.split()           # ["Python", "Programming"]
+
+# F-strings (formatacao)
+name: str = "Maria"
+age: int = 25
+greeting: str = f"Ola, {name}! Voce tem {age} anos."
+
+# Indices e fatiamento
+word: str = "Python"
+word[0]      # "P" (primeiro caractere)
+word[-1]     # "n" (ultimo caractere)
+word[0:3]    # "Pyt" (do indice 0 ao 2)
+word[3:]     # "hon" (do indice 3 ao final)
+word[::-1]   # "nohtyP" (string invertida)
+\end{lstlisting}
+
+\subsection{Inteiro (int)}
+
+Números inteiros, positivos ou negativos.
+
+\begin{lstlisting}
+# Criacao
+count: int = 42
+negative: int = -10
+big_number: int = 1_000_000  # separador para legibilidade
+
+# Operacoes
+a: int = 10
+b: int = 3
+
+a + b   # 13 (soma)
+a - b   # 7 (subtracao)
+a * b   # 30 (multiplicacao)
+a / b   # 3.333... (divisao - retorna float!)
+a // b  # 3 (divisao inteira)
+a % b   # 1 (modulo - resto da divisao)
+a ** b  # 1000 (potencia)
+
+# Conversao
+int("42")      # 42 (string para int)
+int(3.9)       # 3 (float para int - trunca)
+\end{lstlisting}
+
+\subsection{Ponto Flutuante (float)}
+
+Números decimais.
+
+\begin{lstlisting}
+# Criacao
+price: float = 19.99
+scientific: float = 2.5e-3  # 0.0025
+
+# Operacoes (mesmas do int)
+a: float = 10.5
+b: float = 3.2
+
+a + b   # 13.7
+a - b   # 7.3
+a * b   # 33.6
+a / b   # 3.28125
+
+# Conversao
+float("3.14")   # 3.14
+float(42)       # 42.0
+
+# Arredondamento
+round(3.14159, 2)  # 3.14
+\end{lstlisting}
+
+\subsection{Booleano (bool)}
+
+Valores lógicos: True ou False.
+
+\begin{lstlisting}
+# Criacao
+is_active: bool = True
+is_admin: bool = False
+
+# Operacoes logicas
+a: bool = True
+b: bool = False
+
+a and b  # False
+a or b   # True
+not a    # False
+
+# Valores "falsy" (avaliados como False)
+bool(0)       # False
+bool(0.0)     # False
+bool("")      # False
+bool([])      # False (lista vazia)
+bool({})      # False (dict vazio)
+bool(None)    # False
+
+# Valores "truthy" (avaliados como True)
+bool(1)       # True
+bool("text")  # True
+bool([1, 2])  # True
+\end{lstlisting}
+
+\subsection{Lista (list)}
+
+Coleção ordenada e \textbf{mutável}.
+
+\begin{lstlisting}
+# Criacao
+numbers: list[int] = [1, 2, 3, 4, 5]
+mixed: list = [1, "two", 3.0, True]
+empty: list = []
+
+# Acesso por indice
+numbers[0]    # 1 (primeiro)
+numbers[-1]   # 5 (ultimo)
+numbers[1:3]  # [2, 3] (fatiamento)
+
+# Metodos principais
+fruits: list[str] = ["apple", "banana"]
+
+fruits.append("orange")      # Adiciona ao final
+fruits.insert(0, "grape")    # Insere na posicao 0
+fruits.extend(["kiwi"])      # Adiciona multiplos itens
+fruits.remove("banana")      # Remove por valor
+removed = fruits.pop()       # Remove e retorna o ultimo
+fruits.sort()                # Ordena (in-place)
+fruits.reverse()             # Inverte (in-place)
+
+# Operacoes uteis
+numbers = [3, 1, 4, 1, 5]
+len(numbers)        # 5
+sum(numbers)        # 14
+min(numbers)        # 1
+max(numbers)        # 5
+sorted(numbers)     # [1, 1, 3, 4, 5] (nova lista)
+
+# List comprehension
+squares: list[int] = [x ** 2 for x in range(5)]  # [0, 1, 4, 9, 16]
+evens: list[int] = [x for x in range(10) if x % 2 == 0]
+\end{lstlisting}
+
+\subsection{Tupla (tuple)}
+
+Coleção ordenada e \textbf{imutável}.
+
+\begin{lstlisting}
+# Criacao
+coordinates: tuple[float, float] = (10.5, 20.3)
+single: tuple[int] = (42,)  # virgula necessaria para um elemento
+rgb: tuple[int, int, int] = (255, 128, 0)
+
+# Desempacotamento
+x, y = coordinates
+print(x)  # 10.5
+print(y)  # 20.3
+
+# Desempacotamento com *
+first, *rest = (1, 2, 3, 4, 5)
+# first = 1, rest = [2, 3, 4, 5]
+
+# Tuplas sao imutaveis!
+# coordinates[0] = 99  # TypeError!
+
+# Uso comum: retorno multiplo de funcoes
+def get_user() -> tuple[str, int]:
+    return ("Joao", 30)
+
+name, age = get_user()
+\end{lstlisting}
+
+\subsection{Dicionário (dict)}
+
+Coleção de pares \textbf{chave-valor}.
+
+\begin{lstlisting}
+# Criacao
+user: dict[str, str | int] = {
+    "name": "Joao",
+    "age": 30,
+    "email": "joao@email.com"
+}
+empty: dict = {}
+
+# Acesso
+user["name"]           # "Joao"
+user.get("name")       # "Joao"
+user.get("phone", "N/A")  # "N/A" (valor padrao se nao existir)
+
+# Modificacao
+user["age"] = 31           # Atualiza valor
+user["phone"] = "123456"   # Adiciona novo par
+
+# Metodos principais
+user.keys()       # dict_keys(['name', 'age', 'email', 'phone'])
+user.values()     # dict_values(['Joao', 31, ...])
+user.items()      # dict_items([('name', 'Joao'), ...])
+user.pop("phone") # Remove e retorna o valor
+user.update({"city": "SP"})  # Mescla outro dict
+
+# Iteracao
+for key, value in user.items():
+    print(f"{key}: {value}")
+
+# Dict comprehension
+squares: dict[int, int] = {x: x ** 2 for x in range(5)}
+# {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+\end{lstlisting}
+
+\subsection{Conjunto (set)}
+
+Coleção \textbf{não ordenada} de elementos \textbf{únicos}.
+
+\begin{lstlisting}
+# Criacao
+numbers: set[int] = {1, 2, 3, 4, 5}
+from_list: set[int] = set([1, 2, 2, 3, 3, 3])  # {1, 2, 3}
+empty: set = set()  # {} cria dict, nao set!
+
+# Adicionar/Remover
+numbers.add(6)        # Adiciona um elemento
+numbers.update([7, 8]) # Adiciona multiplos
+numbers.remove(1)     # Remove (erro se nao existir)
+numbers.discard(99)   # Remove (sem erro se nao existir)
+
+# Operacoes de conjuntos
+a: set[int] = {1, 2, 3, 4}
+b: set[int] = {3, 4, 5, 6}
+
+a | b    # Uniao: {1, 2, 3, 4, 5, 6}
+a & b    # Intersecao: {3, 4}
+a - b    # Diferenca: {1, 2}
+a ^ b    # Diferenca simetrica: {1, 2, 5, 6}
+\end{lstlisting}
+
+\subsection{None}
+
+Representa ausência de valor.
+
+\begin{lstlisting}
+result: None = None
+
+# Verificacao
+if result is None:
+    print("Sem resultado")
+
+# Uso comum: parametros opcionais
+def greet(name: str | None = None) -> str:
+    if name is None:
+        return "Hello, stranger!"
+    return f"Hello, {name}!"
+\end{lstlisting}
+
+\section{Estruturas de Controle}
+
+\subsection{Condicionais (if, elif, else)}
+
+\begin{lstlisting}
+age: int = 18
+
+# if simples
+if age >= 18:
+    print("Maior de idade")
+
+# if-else
+if age >= 18:
+    print("Maior de idade")
+else:
+    print("Menor de idade")
+
+# if-elif-else
+if age < 12:
+    print("Crianca")
+elif age < 18:
+    print("Adolescente")
+elif age < 60:
+    print("Adulto")
+else:
+    print("Idoso")
+
+# Operador ternario
+status: str = "adulto" if age >= 18 else "menor"
+
+# Multiplas condicoes
+has_ticket: bool = True
+is_vip: bool = False
+
+if age >= 18 and has_ticket:
+    print("Pode entrar")
+
+if is_vip or has_ticket:
+    print("Acesso liberado")
+\end{lstlisting}
+
+\subsection{Loop for}
+
+\begin{lstlisting}
+# Iterando lista
+fruits: list[str] = ["apple", "banana", "orange"]
+for fruit in fruits:
+    print(fruit)
+
+# Com indice usando enumerate
+for index, fruit in enumerate(fruits):
+    print(f"{index}: {fruit}")
+
+# range - sequencia de numeros
+for i in range(5):       # 0, 1, 2, 3, 4
+    print(i)
+
+for i in range(2, 10):   # 2, 3, 4, ..., 9
+    print(i)
+
+for i in range(0, 10, 2): # 0, 2, 4, 6, 8 (passo 2)
+    print(i)
+
+# zip - iterar multiplas listas
+names: list[str] = ["Ana", "Bob"]
+ages: list[int] = [25, 30]
+for name, age in zip(names, ages):
+    print(f"{name} tem {age} anos")
+
+# break - interrompe o loop
+for i in range(10):
+    if i == 5:
+        break
+    print(i)  # 0, 1, 2, 3, 4
+
+# continue - pula para proxima iteracao
+for i in range(5):
+    if i == 2:
+        continue
+    print(i)  # 0, 1, 3, 4
+\end{lstlisting}
+
+\subsection{Loop while}
+
+\begin{lstlisting}
+# while basico
+count: int = 0
+while count < 5:
+    print(count)
+    count += 1
+
+# while com break
+while True:
+    user_input: str = input("Digite 'sair' para encerrar: ")
+    if user_input == "sair":
+        break
+    print(f"Voce digitou: {user_input}")
+\end{lstlisting}
+
+\subsection{Match (Python 3.10+)}
+
+\begin{lstlisting}
+# Match basico (switch-case)
+status_code: int = 404
+
+match status_code:
+    case 200:
+        print("OK")
+    case 404:
+        print("Not Found")
+    case 500:
+        print("Server Error")
+    case _:  # default
+        print("Unknown status")
+
+# Match com padroes
+point: tuple[int, int] = (0, 5)
+
+match point:
+    case (0, 0):
+        print("Origem")
+    case (0, y):
+        print(f"Eixo Y: {y}")
+    case (x, 0):
+        print(f"Eixo X: {x}")
+    case (x, y):
+        print(f"Ponto: ({x}, {y})")
+\end{lstlisting}
+
+\section{Funções}
+
+\subsection{Definição Básica}
+
+\begin{lstlisting}
+def greet(name: str) -> str:
+    """
+    Return a greeting message.
+    
+    Args:
+        name: Name of the person to greet.
+    
+    Returns:
+        A greeting string.
+    """
+    return f"Hello, {name}!"
+
+# Chamada
+message: str = greet("Joao")
+print(message)  # "Hello, Joao!"
+\end{lstlisting}
+
+\subsection{Parâmetros}
+
+\begin{lstlisting}
+# Parametros com valor padrao
+def greet(name: str, greeting: str = "Hello") -> str:
+    return f"{greeting}, {name}!"
+
+greet("Joao")           # "Hello, Joao!"
+greet("Joao", "Hi")     # "Hi, Joao!"
+
+# Argumentos nomeados (keyword arguments)
+greet(name="Maria", greeting="Ola")
+
+# *args - argumentos posicionais variaveis
+def sum_all(*numbers: int) -> int:
+    return sum(numbers)
+
+sum_all(1, 2, 3)      # 6
+sum_all(1, 2, 3, 4, 5) # 15
+
+# **kwargs - argumentos nomeados variaveis
+def print_info(**kwargs: str) -> None:
+    for key, value in kwargs.items():
+        print(f"{key}: {value}")
+
+print_info(name="Joao", age="30", city="SP")
+\end{lstlisting}
+
+\subsection{Funções Lambda}
+
+Funções anônimas de uma linha.
+
+\begin{lstlisting}
+# Lambda basica
+square = lambda x: x ** 2
+square(5)  # 25
+
+# Com multiplos parametros
+add = lambda a, b: a + b
+add(3, 4)  # 7
+
+# Uso com sorted
+users: list[dict] = [
+    {"name": "Ana", "age": 25},
+    {"name": "Bob", "age": 30},
+    {"name": "Carol", "age": 20}
+]
+
+# Ordenar por idade
+sorted_users = sorted(users, key=lambda u: u["age"])
+
+# Uso com map
+numbers: list[int] = [1, 2, 3, 4, 5]
+squares: list[int] = list(map(lambda x: x ** 2, numbers))
+
+# Uso com filter
+evens: list[int] = list(filter(lambda x: x % 2 == 0, numbers))
+\end{lstlisting}
+
+\subsection{Generators e Yield}
+
+Funções que produzem uma sequência de valores sob demanda.
+
+\begin{lstlisting}
+# Generator function
+def count_up_to(max: int):
+    """Generate numbers from 1 to max."""
+    count: int = 1
+    while count <= max:
+        yield count
+        count += 1
+
+# Uso
+for num in count_up_to(5):
+    print(num)  # 1, 2, 3, 4, 5
+
+# Generator expression
+squares = (x ** 2 for x in range(10))
+
+# Generator para leitura de arquivos grandes
+def read_large_file(file_path: str):
+    """Read a large file line by line."""
+    with open(file_path, "r") as file:
+        for line in file:
+            yield line.strip()
+\end{lstlisting}
+
+\section{Orientação a Objetos}
+
+\subsection{Classes}
+
+\begin{lstlisting}
+class Person:
+    """Represents a person."""
+    
+    # Atributo de classe (compartilhado)
+    species: str = "Homo sapiens"
+    
+    def __init__(self, name: str, age: int) -> None:
+        """Initialize a Person."""
+        # Atributos de instancia
+        self.name: str = name
+        self.age: int = age
+    
+    def greet(self) -> str:
+        """Return a greeting."""
+        return f"Hi, I'm {self.name}!"
+    
+    def have_birthday(self) -> None:
+        """Increment age by 1."""
+        self.age += 1
+
+# Uso
+person = Person("Joao", 30)
+print(person.name)      # "Joao"
+print(person.greet())   # "Hi, I'm Joao!"
+person.have_birthday()
+print(person.age)       # 31
+\end{lstlisting}
+
+\subsection{Herança}
+
+\begin{lstlisting}
+class Animal:
+    """Base class for animals."""
+    
+    def __init__(self, name: str) -> None:
+        self.name: str = name
+    
+    def speak(self) -> str:
+        return "Some sound"
+
+class Dog(Animal):
+    """A dog."""
+    
+    def __init__(self, name: str, breed: str) -> None:
+        super().__init__(name)  # Chama __init__ da classe pai
+        self.breed: str = breed
+    
+    def speak(self) -> str:  # Override
+        return "Woof!"
+
+class Cat(Animal):
+    """A cat."""
+    
+    def speak(self) -> str:  # Override
+        return "Meow!"
+
+# Uso
+dog = Dog("Rex", "German Shepherd")
+cat = Cat("Whiskers")
+
+print(dog.speak())  # "Woof!"
+print(cat.speak())  # "Meow!"
+\end{lstlisting}
+
+\subsection{Encapsulamento}
+
+\begin{lstlisting}
+class BankAccount:
+    """Bank account with encapsulation."""
+    
+    def __init__(self, owner: str, balance: float = 0) -> None:
+        self.owner: str = owner
+        self._balance: float = balance   # "protegido"
+        self.__pin: str = "1234"         # "privado"
+    
+    @property
+    def balance(self) -> float:
+        """Get the current balance."""
+        return self._balance
+    
+    @balance.setter
+    def balance(self, value: float) -> None:
+        """Set balance with validation."""
+        if value < 0:
+            raise ValueError("Balance cannot be negative")
+        self._balance = value
+    
+    def deposit(self, amount: float) -> None:
+        """Deposit money into the account."""
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self._balance += amount
+
+# Uso
+account = BankAccount("Joao", 1000)
+print(account.balance)   # 1000 (usa @property)
+account.deposit(500)
+print(account.balance)   # 1500
+\end{lstlisting}
+
+\subsection{Polimorfismo}
+
+\begin{lstlisting}
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    """Abstract base class for shapes."""
+    
+    @abstractmethod
+    def area(self) -> float:
+        """Calculate the area of the shape."""
+        pass
+    
+    @abstractmethod
+    def perimeter(self) -> float:
+        """Calculate the perimeter of the shape."""
+        pass
+
+class Rectangle(Shape):
+    """A rectangle shape."""
+    
+    def __init__(self, width: float, height: float) -> None:
+        self.width: float = width
+        self.height: float = height
+    
+    def area(self) -> float:
+        return self.width * self.height
+    
+    def perimeter(self) -> float:
+        return 2 * (self.width + self.height)
+
+class Circle(Shape):
+    """A circle shape."""
+    
+    def __init__(self, radius: float) -> None:
+        self.radius: float = radius
+    
+    def area(self) -> float:
+        from math import pi
+        return pi * self.radius ** 2
+    
+    def perimeter(self) -> float:
+        from math import pi
+        return 2 * pi * self.radius
+\end{lstlisting}
+
+\subsection{Métodos Especiais (Dunder Methods)}
+
+\begin{lstlisting}
+class Vector:
+    """A 2D vector with operator overloading."""
+    
+    def __init__(self, x: float, y: float) -> None:
+        self.x: float = x
+        self.y: float = y
+    
+    def __str__(self) -> str:
+        """String representation for users."""
+        return f"Vector({self.x}, {self.y})"
+    
+    def __repr__(self) -> str:
+        """String representation for developers."""
+        return f"Vector(x={self.x}, y={self.y})"
+    
+    def __add__(self, other: "Vector") -> "Vector":
+        """Add two vectors."""
+        return Vector(self.x + other.x, self.y + other.y)
+    
+    def __eq__(self, other: "Vector") -> bool:
+        """Check equality."""
+        return self.x == other.x and self.y == other.y
+
+# Uso
+v1 = Vector(1, 2)
+v2 = Vector(3, 4)
+
+print(v1)           # "Vector(1, 2)"
+print(v1 + v2)      # "Vector(4, 6)"
+print(v1 == v2)     # False
+\end{lstlisting}
+
+\section{Tratamento de Exceções}
+
+\subsection{try, except, else, finally}
+
+\begin{lstlisting}
+def divide(a: float, b: float) -> float:
+    """Divide a by b with exception handling."""
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        print("Error: Cannot divide by zero!")
+        return 0
+    except TypeError as e:
+        print(f"Error: Invalid types - {e}")
+        return 0
+    else:
+        # Executa se nao houver excecao
+        print("Division successful!")
+        return result
+    finally:
+        # Sempre executa
+        print("Operation completed.")
+\end{lstlisting}
+
+\subsection{raise - Lançando Exceções}
+
+\begin{lstlisting}
+def validate_age(age: int) -> None:
+    """Validate that age is positive."""
+    if age < 0:
+        raise ValueError(f"Age cannot be negative: {age}")
+    if age > 150:
+        raise ValueError(f"Age seems unrealistic: {age}")
+
+# Uso
+try:
+    validate_age(-5)
+except ValueError as e:
+    print(f"Validation error: {e}")
+\end{lstlisting}
+
+\subsection{Criando Exceções Personalizadas}
+
+\begin{lstlisting}
+class ValidationError(Exception):
+    """Custom exception for validation errors."""
+    
+    def __init__(self, field: str, message: str) -> None:
+        self.field: str = field
+        self.message: str = message
+        super().__init__(f"{field}: {message}")
+
+# Uso
+def validate_email(email: str) -> None:
+    if "@" not in email:
+        raise ValidationError("email", "Invalid email format")
+\end{lstlisting}
+
+\section{Context Managers (with)}
+
+\subsection{Uso Básico}
+
+\begin{lstlisting}
+# Arquivos - fecha automaticamente
+with open("file.txt", "r") as file:
+    content = file.read()
+# arquivo fechado automaticamente aqui
+
+# Multiplos contextos
+with open("input.txt", "r") as infile, open("output.txt", "w") as outfile:
+    content = infile.read()
+    outfile.write(content.upper())
+\end{lstlisting}
+
+\subsection{Criando Context Managers}
+
+\begin{lstlisting}
+from contextlib import contextmanager
+
+# Usando classe
+class Timer:
+    """Context manager to measure execution time."""
+    
+    def __enter__(self):
+        import time
+        self.start = time.time()
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        import time
+        self.end = time.time()
+        self.elapsed = self.end - self.start
+        print(f"Elapsed time: {self.elapsed:.4f} seconds")
+        return False
+
+# Uso
+with Timer() as t:
+    result = sum(range(1000000))
+
+# Usando decorator
+@contextmanager
+def timer():
+    """Context manager using decorator."""
+    import time
+    start = time.time()
+    yield
+    end = time.time()
+    print(f"Elapsed: {end - start:.4f}s")
+\end{lstlisting}
+
+\section{Importações}
+
+\subsection{Formas de Importar}
+
+\begin{lstlisting}
+# Importar modulo inteiro
+import os
+os.getcwd()
+
+# Importar com alias
+import pandas as pd
+import numpy as np
+df = pd.DataFrame()
+
+# Importar itens especificos
+from datetime import datetime, timedelta
+now = datetime.now()
+
+# Importar com alias
+from datetime import datetime as dt
+now = dt.now()
+\end{lstlisting}
+
+\section{Resumo Rápido}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Conceito} & \textbf{Sintaxe} \\
+\midrule
+Variável & \code{name: str = "value"} \\
+Lista & \code{items: list[int] = [1, 2, 3]} \\
+Dicionário & \code{data: dict[str, int] = \{"a": 1\}} \\
+Função & \code{def func(x: int) -> int:} \\
+Classe & \code{class MyClass:} \\
+Herança & \code{class Child(Parent):} \\
+try-except & \code{try: ... except Error: ...} \\
+with & \code{with open(f) as file:} \\
+Lambda & \code{lambda x: x * 2} \\
+Generator & \code{yield value} \\
+\bottomrule
+\end{tabular}
+\caption{Resumo de sintaxe Python}
+\end{table}
+

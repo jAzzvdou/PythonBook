@@ -1,0 +1,135 @@
+\chapter{docxtpl}
+
+\section{O que é o docxtpl?}
+
+\textbf{docxtpl} permite usar templates do Word (.docx) com sintaxe Jinja2 para gerar documentos dinamicamente. Ideal para criar relatórios, contratos e documentos personalizados.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install docxtpl
+\end{lstlisting}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate
+\end{lstlisting}
+
+\section{Uso Básico}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate
+
+# Carregar template
+doc = DocxTemplate("template.docx")
+
+# Dados para substituicao
+context = {
+    "nome": "Joao Silva",
+    "empresa": "Tech Corp",
+    "data": "15/01/2024"
+}
+
+# Renderizar
+doc.render(context)
+
+# Salvar
+doc.save("documento_final.docx")
+\end{lstlisting}
+
+\section{Sintaxe do Template}
+
+No arquivo Word (.docx), use a sintaxe Jinja2:
+
+\begin{itemize}
+    \item \code{\{\{ variavel \}\}} - Substituição de variável
+    \item \code{\{\% for item in lista \%\}} - Loop
+    \item \code{\{\% if condicao \%\}} - Condicional
+\end{itemize}
+
+\section{Listas e Loops}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate
+
+doc = DocxTemplate("template_lista.docx")
+
+context = {
+    "titulo": "Lista de Produtos",
+    "produtos": [
+        {"nome": "Produto A", "preco": 100},
+        {"nome": "Produto B", "preco": 200},
+        {"nome": "Produto C", "preco": 150}
+    ]
+}
+
+doc.render(context)
+doc.save("lista_produtos.docx")
+
+# No template Word:
+# {{ titulo }}
+# {% for item in produtos %}
+# - {{ item.nome }}: R$ {{ item.preco }}
+# {% endfor %}
+\end{lstlisting}
+
+\section{Condicionais}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate
+
+doc = DocxTemplate("template_condicional.docx")
+
+context = {
+    "nome": "Maria",
+    "aprovado": True,
+    "nota": 8.5
+}
+
+doc.render(context)
+doc.save("resultado.docx")
+
+# No template Word:
+# Aluno: {{ nome }}
+# {% if aprovado %}
+# Status: APROVADO com nota {{ nota }}
+# {% else %}
+# Status: REPROVADO
+# {% endif %}
+\end{lstlisting}
+
+\section{Tabelas Dinâmicas}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate
+
+doc = DocxTemplate("template_tabela.docx")
+
+context = {
+    "funcionarios": [
+        {"nome": "Ana", "cargo": "Dev", "salario": 5000},
+        {"nome": "Bob", "cargo": "Designer", "salario": 4500},
+        {"nome": "Carol", "cargo": "PM", "salario": 6000}
+    ]
+}
+
+doc.render(context)
+doc.save("tabela_funcionarios.docx")
+\end{lstlisting}
+
+\section{Imagens Dinâmicas}
+
+\begin{lstlisting}
+from docxtpl import DocxTemplate, InlineImage
+from docx.shared import Mm
+
+doc = DocxTemplate("template_imagem.docx")
+
+context = {
+    "nome": "Produto X",
+    "imagem": InlineImage(doc, "foto.png", width=Mm(50))
+}
+
+doc.render(context)
+doc.save("produto_com_foto.docx")
+\end{lstlisting}
+

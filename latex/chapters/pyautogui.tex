@@ -1,0 +1,454 @@
+\chapter{PyAutoGUI}
+
+\section{O que é o PyAutoGUI?}
+
+\textbf{PyAutoGUI} é uma biblioteca Python para automação de interface gráfica (GUI). Permite controlar o mouse, teclado e fazer capturas de tela programaticamente, automatizando tarefas repetitivas no desktop.
+
+\subsection{Instalação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install pyautogui
+\end{lstlisting}
+
+\begin{infobox}
+No Linux, pode ser necessário instalar dependências adicionais:
+\begin{lstlisting}[style=shellstyle]
+sudo apt-get install scrot python3-tk python3-dev
+\end{lstlisting}
+\end{infobox}
+
+\subsection{Importação}
+
+\begin{lstlisting}
+import pyautogui
+
+# Desabilitar pausa de seguranca (cuidado!)
+pyautogui.PAUSE = 0
+
+# Habilitar fail-safe (mover mouse para canto superior esquerdo para parar)
+pyautogui.FAILSAFE = True
+\end{lstlisting}
+
+\section{Informações da Tela}
+
+\begin{lstlisting}
+import pyautogui
+
+# Tamanho da tela
+width, height = pyautogui.size()
+print(f"Resolucao: {width}x{height}")
+
+# Posicao atual do mouse
+x, y = pyautogui.position()
+print(f"Mouse em: ({x}, {y})")
+
+# Verificar se posicao esta na tela
+print(pyautogui.onScreen(500, 500))  # True ou False
+\end{lstlisting}
+
+\section{Controle do Mouse}
+
+\subsection{Movimentação}
+
+\begin{lstlisting}
+import pyautogui
+
+# Mover para posicao absoluta
+pyautogui.moveTo(100, 200)
+pyautogui.moveTo(100, 200, duration=0.5)  # com animacao
+
+# Mover relativo a posicao atual
+pyautogui.move(50, 0)   # 50 pixels para direita
+pyautogui.move(-50, 0)  # 50 pixels para esquerda
+pyautogui.move(0, 100, duration=0.25)
+\end{lstlisting}
+
+\subsection{Cliques}
+
+\begin{lstlisting}
+import pyautogui
+
+# Clique simples
+pyautogui.click()
+pyautogui.click(100, 200)  # clicar em posicao especifica
+
+# Clique duplo
+pyautogui.doubleClick()
+pyautogui.doubleClick(100, 200)
+
+# Clique triplo (selecionar paragrafo)
+pyautogui.tripleClick()
+
+# Clique direito
+pyautogui.rightClick()
+pyautogui.rightClick(100, 200)
+
+# Clique do meio (scroll click)
+pyautogui.middleClick()
+
+# Multiplos cliques
+pyautogui.click(clicks=3, interval=0.1)
+\end{lstlisting}
+
+\subsection{Arrastar (Drag)}
+
+\begin{lstlisting}
+import pyautogui
+
+# Arrastar para posicao absoluta
+pyautogui.drag(100, 0)   # arrastar 100px para direita
+pyautogui.drag(0, 100, duration=0.5)
+
+# Arrastar ate posicao absoluta
+pyautogui.dragTo(500, 500, duration=1)
+pyautogui.dragTo(500, 500, button='right')  # arrastar com botao direito
+\end{lstlisting}
+
+\subsection{Scroll}
+
+\begin{lstlisting}
+import pyautogui
+
+# Scroll vertical
+pyautogui.scroll(3)    # scroll para cima
+pyautogui.scroll(-3)   # scroll para baixo
+
+# Scroll em posicao especifica
+pyautogui.scroll(5, x=100, y=200)
+
+# Scroll horizontal (se suportado)
+pyautogui.hscroll(3)   # scroll para direita
+pyautogui.hscroll(-3)  # scroll para esquerda
+\end{lstlisting}
+
+\section{Controle do Teclado}
+
+\subsection{Digitação}
+
+\begin{lstlisting}
+import pyautogui
+
+# Digitar texto
+pyautogui.write("Ola, mundo!")
+pyautogui.write("texto rapido", interval=0.05)  # com intervalo entre teclas
+
+# Digitar com caracteres especiais (usar typewrite para ASCII)
+pyautogui.typewrite("hello", interval=0.1)
+\end{lstlisting}
+
+\begin{warningbox}
+A função \code{write()} funciona apenas com caracteres ASCII. Para caracteres especiais e acentos, use \code{pyperclip} com \code{hotkey('ctrl', 'v')}.
+\end{warningbox}
+
+\subsection{Teclas Especiais}
+
+\begin{lstlisting}
+import pyautogui
+
+# Pressionar tecla
+pyautogui.press("enter")
+pyautogui.press("tab")
+pyautogui.press("escape")
+pyautogui.press("space")
+
+# Teclas de funcao
+pyautogui.press("f1")
+pyautogui.press("f5")
+
+# Teclas de navegacao
+pyautogui.press("up")
+pyautogui.press("down")
+pyautogui.press("left")
+pyautogui.press("right")
+pyautogui.press("home")
+pyautogui.press("end")
+pyautogui.press("pageup")
+pyautogui.press("pagedown")
+
+# Pressionar multiplas vezes
+pyautogui.press("tab", presses=3)
+pyautogui.press("down", presses=5, interval=0.1)
+\end{lstlisting}
+
+\subsection{Combinações de Teclas}
+
+\begin{lstlisting}
+import pyautogui
+
+# Atalhos de teclado
+pyautogui.hotkey("ctrl", "c")      # copiar
+pyautogui.hotkey("ctrl", "v")      # colar
+pyautogui.hotkey("ctrl", "s")      # salvar
+pyautogui.hotkey("ctrl", "a")      # selecionar tudo
+pyautogui.hotkey("ctrl", "z")      # desfazer
+pyautogui.hotkey("alt", "tab")     # alternar janela
+pyautogui.hotkey("alt", "f4")      # fechar janela
+pyautogui.hotkey("ctrl", "shift", "esc")  # gerenciador de tarefas
+
+# Manter tecla pressionada
+pyautogui.keyDown("shift")
+pyautogui.press("a")  # digita A maiusculo
+pyautogui.keyUp("shift")
+
+# Com with (recomendado)
+with pyautogui.hold("shift"):
+    pyautogui.press(["a", "b", "c"])
+\end{lstlisting}
+
+\section{Captura de Tela}
+
+\subsection{Screenshots}
+
+\begin{lstlisting}
+import pyautogui
+
+# Capturar tela inteira
+screenshot = pyautogui.screenshot()
+screenshot.save("tela_completa.png")
+
+# Capturar regiao especifica
+region = pyautogui.screenshot(region=(0, 0, 500, 400))
+region.save("regiao.png")
+
+# Retorna objeto PIL Image
+from PIL import Image
+img = pyautogui.screenshot()
+print(type(img))  # <class 'PIL.Image.Image'>
+\end{lstlisting}
+
+\subsection{Localizar Imagem na Tela}
+
+\begin{lstlisting}
+import pyautogui
+
+# Encontrar imagem na tela (retorna coordenadas)
+location = pyautogui.locateOnScreen("botao.png")
+if location:
+    print(f"Encontrado em: {location}")
+    # Box(left=100, top=200, width=50, height=30)
+
+# Obter centro da imagem encontrada
+center = pyautogui.locateCenterOnScreen("botao.png")
+if center:
+    x, y = center
+    pyautogui.click(x, y)
+
+# Com tolerancia (grayscale para maior velocidade)
+location = pyautogui.locateOnScreen(
+    "botao.png",
+    grayscale=True,
+    confidence=0.9  # requer opencv
+)
+
+# Encontrar todas as ocorrencias
+for location in pyautogui.locateAllOnScreen("icone.png"):
+    print(location)
+\end{lstlisting}
+
+\begin{tipbox}
+Para usar o parâmetro \code{confidence}, instale o OpenCV:
+\begin{lstlisting}[style=shellstyle]
+pip install opencv-python
+\end{lstlisting}
+\end{tipbox}
+
+\section{Caixas de Diálogo}
+
+\begin{lstlisting}
+import pyautogui
+
+# Caixa de alerta
+pyautogui.alert("Processo concluido!")
+pyautogui.alert("Erro encontrado", title="Erro")
+
+# Caixa de confirmacao
+resposta = pyautogui.confirm("Deseja continuar?")
+print(resposta)  # 'OK' ou 'Cancel'
+
+# Com botoes personalizados
+resposta = pyautogui.confirm(
+    "Escolha uma opcao:",
+    buttons=["Sim", "Nao", "Cancelar"]
+)
+
+# Caixa de entrada de texto
+texto = pyautogui.prompt("Digite seu nome:")
+print(texto)
+
+# Caixa de senha
+senha = pyautogui.password("Digite a senha:")
+print(senha)
+\end{lstlisting}
+
+\section{Exemplos Práticos}
+
+\subsection{Automação de Formulário}
+
+\begin{lstlisting}
+import pyautogui
+import time
+
+def preencher_formulario(dados: dict) -> None:
+    """Preenche formulario automaticamente."""
+    time.sleep(2)  # tempo para posicionar
+    
+    for campo, valor in dados.items():
+        pyautogui.write(valor)
+        pyautogui.press("tab")
+        time.sleep(0.2)
+    
+    # Submeter
+    pyautogui.press("enter")
+
+# Uso
+dados = {
+    "nome": "Joao Silva",
+    "email": "joao@email.com",
+    "telefone": "11999999999"
+}
+preencher_formulario(dados)
+\end{lstlisting}
+
+\subsection{Clicar em Botão por Imagem}
+
+\begin{lstlisting}
+import pyautogui
+import time
+
+def clicar_botao(imagem: str, tentativas: int = 5) -> bool:
+    """Tenta clicar em botao identificado por imagem."""
+    for i in range(tentativas):
+        try:
+            location = pyautogui.locateCenterOnScreen(
+                imagem, 
+                confidence=0.9
+            )
+            if location:
+                pyautogui.click(location)
+                return True
+        except pyautogui.ImageNotFoundException:
+            pass
+        time.sleep(0.5)
+    return False
+
+# Uso
+if clicar_botao("botao_enviar.png"):
+    print("Botao clicado!")
+else:
+    print("Botao nao encontrado")
+\end{lstlisting}
+
+\subsection{Automação de Tarefas Repetitivas}
+
+\begin{lstlisting}
+import pyautogui
+import pyperclip  # pip install pyperclip
+import time
+
+def copiar_e_colar_lista(itens: list, intervalo: float = 0.5) -> None:
+    """Cola uma lista de itens, um por linha."""
+    time.sleep(2)  # tempo para posicionar cursor
+    
+    for item in itens:
+        # Usar pyperclip para suportar Unicode
+        pyperclip.copy(item)
+        pyautogui.hotkey("ctrl", "v")
+        pyautogui.press("enter")
+        time.sleep(intervalo)
+
+# Uso
+emails = [
+    "usuario1@email.com",
+    "usuario2@email.com",
+    "usuario3@email.com"
+]
+copiar_e_colar_lista(emails)
+\end{lstlisting}
+
+\subsection{Monitorar Região da Tela}
+
+\begin{lstlisting}
+import pyautogui
+import time
+
+def esperar_imagem(imagem: str, timeout: int = 30) -> tuple:
+    """Espera ate imagem aparecer na tela."""
+    inicio = time.time()
+    
+    while time.time() - inicio < timeout:
+        try:
+            location = pyautogui.locateCenterOnScreen(imagem)
+            if location:
+                return location
+        except:
+            pass
+        time.sleep(0.5)
+    
+    raise TimeoutError(f"Imagem {imagem} nao encontrada")
+
+# Uso
+try:
+    pos = esperar_imagem("sucesso.png", timeout=60)
+    print(f"Processo concluido! Icone em: {pos}")
+except TimeoutError as e:
+    print(e)
+\end{lstlisting}
+
+\section{Segurança e Boas Práticas}
+
+\begin{lstlisting}
+import pyautogui
+
+# Sempre habilitar fail-safe
+pyautogui.FAILSAFE = True
+
+# Adicionar pausas entre acoes
+pyautogui.PAUSE = 0.1  # 100ms entre cada comando
+
+# Usar try-except para capturar interrupcoes
+try:
+    # sua automacao aqui
+    pyautogui.click(100, 100)
+except pyautogui.FailSafeException:
+    print("Automacao interrompida pelo usuario")
+
+# Validar posicoes antes de clicar
+x, y = 1000, 500
+if pyautogui.onScreen(x, y):
+    pyautogui.click(x, y)
+else:
+    print("Posicao fora da tela")
+\end{lstlisting}
+
+\begin{warningbox}
+Sempre teste suas automações em ambiente controlado. Movimentos do mouse e cliques podem causar ações indesejadas se o script perder sincronização com a tela.
+\end{warningbox}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{moveTo(x, y)} & Move mouse para posição absoluta \\
+\code{move(x, y)} & Move mouse relativamente \\
+\code{click()} & Clique do mouse \\
+\code{doubleClick()} & Clique duplo \\
+\code{rightClick()} & Clique direito \\
+\code{drag(x, y)} & Arrastar relativamente \\
+\code{scroll(clicks)} & Scroll vertical \\
+\code{write(text)} & Digitar texto \\
+\code{press(key)} & Pressionar tecla \\
+\code{hotkey(*keys)} & Combinação de teclas \\
+\code{screenshot()} & Capturar tela \\
+\code{locateOnScreen()} & Encontrar imagem na tela \\
+\code{alert()} & Caixa de alerta \\
+\code{confirm()} & Caixa de confirmação \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do PyAutoGUI}
+\end{table}
+
+

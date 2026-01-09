@@ -1,0 +1,452 @@
+\chapter{Polars}
+
+\section{O que é o Polars?}
+
+\textbf{Polars} é uma biblioteca de DataFrames extremamente rápida, escrita em Rust e com bindings para Python. É uma alternativa moderna ao Pandas, especialmente eficiente para grandes volumes de dados.
+
+\subsection{Por que usar Polars?}
+
+\begin{itemize}
+    \item \textbf{Performance}: 10-100x mais rápido que Pandas em muitas operações
+    \item \textbf{Memória}: Uso eficiente de memória com processamento lazy
+    \item \textbf{Paralelismo}: Utiliza múltiplos núcleos automaticamente
+    \item \textbf{API moderna}: Sintaxe expressiva e encadeamento de métodos
+    \item \textbf{Sem índice}: Não usa índice como Pandas, simplificando a API
+\end{itemize}
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install polars
+\end{lstlisting}
+
+\begin{lstlisting}
+import polars as pl
+\end{lstlisting}
+
+\section{Estruturas de Dados}
+
+\subsection{Series}
+
+\begin{lstlisting}
+import polars as pl
+
+# Criar Series
+numbers: pl.Series = pl.Series("values", [1, 2, 3, 4, 5])
+print(numbers)
+# shape: (5,)
+# Series: 'values' [i64]
+# [1, 2, 3, 4, 5]
+
+# Series com tipo especifico
+floats: pl.Series = pl.Series("prices", [10.5, 20.3, 30.1], dtype=pl.Float64)
+
+# Operacoes basicas
+print(numbers.sum())       # 15
+print(numbers.mean())      # 3.0
+print(numbers.max())       # 5
+print(numbers.min())       # 1
+\end{lstlisting}
+
+\subsection{DataFrame}
+
+\begin{lstlisting}
+import polars as pl
+
+# Criar DataFrame a partir de dicionario
+df: pl.DataFrame = pl.DataFrame({
+    "name": ["Ana", "Bob", "Carol"],
+    "age": [25, 30, 35],
+    "salary": [5000.0, 6000.0, 7000.0]
+})
+print(df)
+# shape: (3, 3)
+# +-------+-----+--------+
+# | name  | age | salary |
+# | str   | i64 | f64    |
+# +=======+=====+========+
+# | Ana   | 25  | 5000.0 |
+# | Bob   | 30  | 6000.0 |
+# | Carol | 35  | 7000.0 |
+# +-------+-----+--------+
+
+# Informacoes basicas
+print(df.shape)      # (3, 3)
+print(df.columns)    # ['name', 'age', 'salary']
+print(df.dtypes)     # [String, Int64, Float64]
+print(df.schema)     # {'name': String, 'age': Int64, ...}
+print(df.describe()) # estatisticas
+\end{lstlisting}
+
+\section{Leitura e Escrita de Dados}
+
+\subsection{CSV}
+
+\begin{lstlisting}
+import polars as pl
+
+# Ler CSV
+df: pl.DataFrame = pl.read_csv("data.csv")
+
+# Parametros uteis
+df = pl.read_csv(
+    "data.csv",
+    separator=";",              # separador
+    has_header=True,            # tem cabecalho?
+    columns=["name", "age"],    # colunas especificas
+    n_rows=100,                 # primeiras N linhas
+    null_values=["N/A", ""],    # valores nulos
+    encoding="utf8"             # codificacao
+)
+
+# Salvar CSV
+df.write_csv("output.csv")
+\end{lstlisting}
+
+\subsection{Parquet (Recomendado para Big Data)}
+
+\begin{lstlisting}
+import polars as pl
+
+# Ler Parquet (muito mais rapido que CSV)
+df: pl.DataFrame = pl.read_parquet("data.parquet")
+
+# Salvar Parquet
+df.write_parquet("output.parquet")
+
+# Ler multiplos arquivos
+df = pl.read_parquet("data/*.parquet")
+\end{lstlisting}
+
+\section{Seleção de Dados}
+
+\subsection{Seleção de Colunas}
+
+\begin{lstlisting}
+import polars as pl
+
+# Selecionar colunas com select
+df.select("name")
+df.select(["name", "age"])
+df.select(pl.col("name"))
+
+# Excluir colunas
+df.select(pl.exclude("salary"))
+
+# Selecionar por tipo
+df.select(pl.col(pl.Utf8))       # strings
+df.select(pl.col(pl.Int64))      # inteiros
+df.select(pl.col(pl.Float64))    # floats
+\end{lstlisting}
+
+\subsection{Seleção de Linhas}
+
+\begin{lstlisting}
+import polars as pl
+
+# Primeiras/ultimas linhas
+df.head(5)
+df.tail(5)
+
+# Por indice
+df.row(0)          # primeira linha (tupla)
+df[0]              # primeira linha (DataFrame)
+df[0:5]            # slice
+
+# Amostra aleatoria
+df.sample(n=10)
+df.sample(fraction=0.1)
+\end{lstlisting}
+
+\section{Filtros com Expressions}
+
+\begin{lstlisting}
+import polars as pl
+
+# Filtro simples
+df.filter(pl.col("age") >= 18)
+
+# Multiplos filtros
+df.filter(
+    (pl.col("age") >= 18) & (pl.col("city") == "SP")
+)
+df.filter(
+    (pl.col("age") < 18) | (pl.col("age") > 60)
+)
+
+# is_in - valores em lista
+df.filter(pl.col("city").is_in(["SP", "RJ"]))
+
+# is_null / is_not_null
+df.filter(pl.col("email").is_not_null())
+
+# Strings
+df.filter(pl.col("name").str.contains("Ana"))
+df.filter(pl.col("name").str.starts_with("A"))
+
+# Between
+df.filter(pl.col("age").is_between(18, 30))
+\end{lstlisting}
+
+\section{Manipulação de Dados}
+
+\subsection{Adicionar/Modificar Colunas}
+
+\begin{lstlisting}
+import polars as pl
+
+# with_columns - adiciona ou modifica
+df = df.with_columns(
+    pl.col("salary") * 1.1  # aumento de 10%
+)
+
+df = df.with_columns(
+    (pl.col("salary") * 1.1).alias("new_salary"),
+    pl.lit("Brazil").alias("country")
+)
+
+# Multiplas transformacoes
+df = df.with_columns([
+    pl.col("name").str.to_uppercase().alias("name_upper"),
+    (pl.col("age") * 12).alias("age_months"),
+    pl.when(pl.col("age") >= 18)
+      .then(pl.lit("Adult"))
+      .otherwise(pl.lit("Minor"))
+      .alias("category")
+])
+\end{lstlisting}
+
+\subsection{Remover e Renomear Colunas}
+
+\begin{lstlisting}
+import polars as pl
+
+# Remover colunas
+df = df.drop("temp_column")
+df = df.drop(["col1", "col2"])
+
+# Renomear colunas
+df = df.rename({"old_name": "new_name"})
+\end{lstlisting}
+
+\subsection{Valores Nulos}
+
+\begin{lstlisting}
+import polars as pl
+
+# Verificar nulos
+df.null_count()
+
+# Remover linhas com nulos
+df.drop_nulls()
+df.drop_nulls(subset=["name", "age"])
+
+# Preencher nulos
+df.fill_null(0)
+df.fill_null(strategy="forward")
+df.with_columns(
+    pl.col("age").fill_null(pl.col("age").mean())
+)
+\end{lstlisting}
+
+\section{GroupBy e Agregação}
+
+\begin{lstlisting}
+import polars as pl
+
+df = pl.DataFrame({
+    "department": ["IT", "IT", "HR", "HR", "Sales"],
+    "name": ["Ana", "Bob", "Carol", "David", "Eve"],
+    "salary": [5000, 6000, 4500, 4800, 5500]
+})
+
+# GroupBy basico
+result = df.group_by("department").agg(
+    pl.col("salary").mean().alias("avg_salary"),
+    pl.col("salary").sum().alias("total_salary"),
+    pl.col("name").count().alias("count")
+)
+
+# Multiplas agregacoes
+result = df.group_by("department").agg([
+    pl.col("salary").mean().alias("avg"),
+    pl.col("salary").min().alias("min"),
+    pl.col("salary").max().alias("max"),
+    pl.col("salary").std().alias("std"),
+])
+
+# Agrupar por multiplas colunas
+result = df.group_by(["department", "year"]).agg(
+    pl.col("salary").sum()
+)
+\end{lstlisting}
+
+\section{Window Functions}
+
+\begin{lstlisting}
+import polars as pl
+
+# Ranking dentro de grupos
+df = df.with_columns(
+    pl.col("salary")
+      .rank(descending=True)
+      .over("department")
+      .alias("salary_rank")
+)
+
+# Media movel
+df = df.with_columns(
+    pl.col("value")
+      .rolling_mean(window_size=3)
+      .alias("moving_avg")
+)
+
+# Lag e Lead
+df = df.with_columns([
+    pl.col("value").shift(1).alias("previous"),
+    pl.col("value").shift(-1).alias("next")
+])
+
+# Cumulativo
+df = df.with_columns([
+    pl.col("value").cum_sum().alias("cumsum"),
+    pl.col("value").cum_max().alias("cummax")
+])
+\end{lstlisting}
+
+\section{Lazy Evaluation}
+
+O Polars suporta avaliação preguiçosa (lazy) que otimiza a execução.
+
+\begin{lstlisting}
+import polars as pl
+
+# Criar LazyFrame
+lf: pl.LazyFrame = pl.scan_csv("large_file.csv")
+
+# Ou converter DataFrame existente
+lf = df.lazy()
+
+# Encadear operacoes (nada e executado ainda)
+result = (
+    lf
+    .filter(pl.col("age") >= 18)
+    .group_by("city")
+    .agg(pl.col("salary").mean())
+    .sort("salary", descending=True)
+)
+
+# Executar e coletar resultado
+df_result: pl.DataFrame = result.collect()
+
+# Ver plano de execucao
+print(result.explain())
+\end{lstlisting}
+
+\section{Joins}
+
+\begin{lstlisting}
+import polars as pl
+
+users = pl.DataFrame({
+    "user_id": [1, 2, 3],
+    "name": ["Ana", "Bob", "Carol"]
+})
+
+orders = pl.DataFrame({
+    "order_id": [101, 102, 103],
+    "user_id": [1, 2, 1],
+    "amount": [100, 200, 150]
+})
+
+# Inner Join
+result = users.join(orders, on="user_id", how="inner")
+
+# Left Join
+result = users.join(orders, on="user_id", how="left")
+
+# Colunas com nomes diferentes
+result = users.join(
+    orders,
+    left_on="user_id",
+    right_on="customer_id",
+    how="left"
+)
+\end{lstlisting}
+
+\section{Trabalhando com Datas}
+
+\begin{lstlisting}
+import polars as pl
+from datetime import datetime
+
+# Criar com datas
+df = pl.DataFrame({
+    "date": ["2024-01-15", "2024-02-20", "2024-03-25"],
+    "value": [100, 200, 300]
+})
+
+# Converter para datetime
+df = df.with_columns(
+    pl.col("date").str.to_datetime("%Y-%m-%d")
+)
+
+# Extrair componentes
+df = df.with_columns([
+    pl.col("date").dt.year().alias("year"),
+    pl.col("date").dt.month().alias("month"),
+    pl.col("date").dt.day().alias("day"),
+    pl.col("date").dt.weekday().alias("weekday")
+])
+
+# Filtrar por data
+df.filter(pl.col("date") >= datetime(2024, 2, 1))
+
+# Agrupar por periodo
+df.group_by_dynamic("date", every="1mo").agg(
+    pl.col("value").sum()
+)
+\end{lstlisting}
+
+\section{Comparação Polars vs Pandas}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Operação} & \textbf{Pandas} & \textbf{Polars} \\
+\midrule
+Selecionar & \code{df["col"]} & \code{df.select("col")} \\
+Filtrar & \code{df[df["x"] > 5]} & \code{df.filter(pl.col("x") > 5)} \\
+Nova coluna & \code{df["new"] = ...} & \code{df.with\_columns(...)} \\
+Agrupar & \code{df.groupby().agg()} & \code{df.group\_by().agg()} \\
+Ordenar & \code{df.sort\_values()} & \code{df.sort()} \\
+Join & \code{pd.merge()} & \code{df.join()} \\
+\bottomrule
+\end{tabular}
+\caption{Comparação de sintaxe entre Pandas e Polars}
+\end{table}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{pl.read\_csv()} & Ler arquivo CSV \\
+\code{df.write\_csv()} & Salvar como CSV \\
+\code{df.select()} & Selecionar colunas \\
+\code{df.filter()} & Filtrar linhas \\
+\code{df.with\_columns()} & Adicionar/modificar colunas \\
+\code{df.group\_by()} & Agrupar dados \\
+\code{df.join()} & Juntar DataFrames \\
+\code{df.sort()} & Ordenar dados \\
+\code{df.lazy()} & Modo lazy \\
+\code{lf.collect()} & Executar lazy \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Polars}
+\end{table}
+

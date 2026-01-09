@@ -1,0 +1,326 @@
+\chapter{Bokeh}
+
+\section{O que é o Bokeh?}
+
+\textbf{Bokeh} é uma biblioteca para criação de visualizações interativas em Python, focada em gráficos para web. É ideal para criar dashboards e visualizações que podem ser incorporadas em aplicações web.
+
+\subsection{Por que usar Bokeh?}
+
+\begin{itemize}
+    \item Gráficos interativos para web
+    \item Streaming de dados em tempo real
+    \item Widgets interativos (sliders, botões)
+    \item Servidor para aplicações dinâmicas
+    \item Saída direta em HTML
+\end{itemize}
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install bokeh
+\end{lstlisting}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show, output_file
+from bokeh.io import output_notebook
+import numpy as np
+\end{lstlisting}
+
+\section{Conceitos Básicos}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show, output_file
+
+# Configurar saida para arquivo HTML
+output_file("grafico.html")
+
+# Criar figura
+p = figure(
+    title="Meu Primeiro Grafico",
+    x_axis_label="X",
+    y_axis_label="Y",
+    width=800,
+    height=400
+)
+
+# Adicionar dados
+p.line([1, 2, 3, 4, 5], [1, 4, 2, 5, 3], line_width=2)
+
+# Exibir
+show(p)
+\end{lstlisting}
+
+\section{Tipos de Gráficos}
+
+\subsection{Gráfico de Linha}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y1 = np.sin(x)
+y2 = np.cos(x)
+
+p = figure(title="Funcoes Trigonometricas", width=800, height=400)
+
+p.line(x, y1, legend_label="Seno", line_color="blue", line_width=2)
+p.line(x, y2, legend_label="Cosseno", line_color="red", line_dash="dashed")
+
+p.legend.location = "top_right"
+show(p)
+\end{lstlisting}
+
+\subsection{Gráfico de Dispersão}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+import numpy as np
+
+np.random.seed(42)
+x = np.random.randn(100)
+y = x + np.random.randn(100) * 0.5
+
+p = figure(title="Dispersao", width=800, height=400)
+
+p.circle(x, y, size=10, color="steelblue", alpha=0.6)
+
+show(p)
+\end{lstlisting}
+
+\subsection{Gráfico de Barras}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+
+categories = ["A", "B", "C", "D", "E"]
+values = [23, 45, 56, 78, 32]
+
+p = figure(
+    x_range=categories,
+    title="Grafico de Barras",
+    width=800, height=400
+)
+
+p.vbar(x=categories, top=values, width=0.8, color="steelblue")
+
+show(p)
+\end{lstlisting}
+
+\section{Ferramentas Interativas}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+
+# Ferramentas disponiveis:
+# pan, box_zoom, wheel_zoom, save, reset, hover, crosshair
+
+p = figure(
+    title="Grafico com Ferramentas",
+    tools="pan,box_zoom,wheel_zoom,reset,save,hover",
+    width=800, height=400
+)
+
+p.circle([1, 2, 3, 4, 5], [2, 5, 8, 2, 7], size=15)
+
+show(p)
+\end{lstlisting}
+
+\subsection{Hover Tool}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+from bokeh.models import HoverTool
+
+p = figure(title="Com Hover", width=800, height=400)
+
+source_data = dict(
+    x=[1, 2, 3, 4, 5],
+    y=[2, 5, 8, 2, 7],
+    desc=["A", "B", "C", "D", "E"],
+    value=[100, 200, 300, 400, 500]
+)
+
+p.circle("x", "y", size=20, source=source_data)
+
+hover = HoverTool(tooltips=[
+    ("Descricao", "@desc"),
+    ("Valor", "@value"),
+    ("Coordenadas", "(@x, @y)")
+])
+p.add_tools(hover)
+
+show(p)
+\end{lstlisting}
+
+\section{Layouts}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+from bokeh.layouts import row, column, gridplot
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+
+# Criar graficos
+p1 = figure(title="Seno", width=400, height=300)
+p1.line(x, np.sin(x))
+
+p2 = figure(title="Cosseno", width=400, height=300)
+p2.line(x, np.cos(x))
+
+p3 = figure(title="Tangente", width=400, height=300)
+p3.line(x[:50], np.tan(x[:50]))
+
+p4 = figure(title="Exponencial", width=400, height=300)
+p4.line(x, np.exp(x/10))
+
+# Layout em grid
+grid = gridplot([[p1, p2], [p3, p4]])
+show(grid)
+
+# Layout em linha
+# show(row(p1, p2))
+
+# Layout em coluna
+# show(column(p1, p2))
+\end{lstlisting}
+
+\section{ColumnDataSource}
+
+O ColumnDataSource é a estrutura de dados fundamental do Bokeh.
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+from bokeh.models import ColumnDataSource
+import pandas as pd
+
+# A partir de dicionario
+source = ColumnDataSource(data={
+    "x": [1, 2, 3, 4, 5],
+    "y": [2, 5, 8, 2, 7],
+    "colors": ["red", "blue", "green", "orange", "purple"],
+    "sizes": [10, 20, 30, 40, 50]
+})
+
+p = figure(title="ColumnDataSource", width=800, height=400)
+p.circle("x", "y", color="colors", size="sizes", source=source, alpha=0.6)
+
+show(p)
+\end{lstlisting}
+
+\section{Personalização}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+
+p = figure(
+    title="Grafico Personalizado",
+    width=800, height=400,
+    background_fill_color="#fafafa"
+)
+
+p.line(x, np.sin(x), line_width=2, color="navy")
+
+# Titulo
+p.title.text_font_size = "16pt"
+p.title.align = "center"
+
+# Eixos
+p.xaxis.axis_label = "Eixo X"
+p.yaxis.axis_label = "Eixo Y"
+p.xaxis.axis_label_text_font_size = "14pt"
+
+# Grid
+p.xgrid.grid_line_color = "gray"
+p.xgrid.grid_line_alpha = 0.3
+p.ygrid.grid_line_dash = [6, 4]
+
+show(p)
+\end{lstlisting}
+
+\section{Temas}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, show
+from bokeh.io import curdoc
+from bokeh.themes import Theme
+
+# Tema customizado
+custom_theme = Theme(json={
+    "attrs": {
+        "Figure": {
+            "background_fill_color": "#2F2F2F",
+            "border_fill_color": "#2F2F2F",
+            "outline_line_color": "#444444"
+        },
+        "Axis": {
+            "axis_line_color": "white",
+            "axis_label_text_color": "white",
+            "major_label_text_color": "white",
+            "major_tick_line_color": "white"
+        },
+        "Grid": {
+            "grid_line_color": "#444444"
+        },
+        "Title": {
+            "text_color": "white"
+        }
+    }
+})
+
+curdoc().theme = custom_theme
+
+p = figure(title="Tema Escuro", width=800, height=400)
+p.line([1, 2, 3, 4, 5], [2, 5, 8, 2, 7], line_width=2, color="cyan")
+
+show(p)
+\end{lstlisting}
+
+\section{Salvando Gráficos}
+
+\begin{lstlisting}
+from bokeh.plotting import figure, output_file, save
+from bokeh.io import export_png, export_svgs
+
+# Salvar como HTML
+output_file("grafico.html")
+p = figure(title="Exemplo")
+p.circle([1, 2, 3], [4, 5, 6])
+save(p)
+
+# Salvar como PNG (requer selenium e webdriver)
+# export_png(p, filename="grafico.png")
+
+# Salvar como SVG
+# p.output_backend = "svg"
+# export_svgs(p, filename="grafico.svg")
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{figure()} & Criar figura \\
+\code{p.line()} & Gráfico de linha \\
+\code{p.circle()} & Pontos (círculos) \\
+\code{p.vbar()} & Barras verticais \\
+\code{p.hbar()} & Barras horizontais \\
+\code{show()} & Exibir gráfico \\
+\code{output\_file()} & Definir arquivo HTML \\
+\code{save()} & Salvar gráfico \\
+\code{row()} & Layout em linha \\
+\code{column()} & Layout em coluna \\
+\code{gridplot()} & Layout em grid \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Bokeh}
+\end{table}
+

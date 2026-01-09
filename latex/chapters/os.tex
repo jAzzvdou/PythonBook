@@ -1,0 +1,145 @@
+\chapter{os}
+
+\section{O que é o módulo os?}
+
+O módulo \textbf{os} fornece uma interface para interagir com o sistema operacional. Permite manipular arquivos, diretórios, variáveis de ambiente e executar comandos do sistema.
+
+\section{Informações do Sistema}
+
+\begin{lstlisting}
+import os
+
+# Nome do sistema operacional
+print(os.name)  # 'nt' (Windows) ou 'posix' (Linux/Mac)
+
+# Variaveis de ambiente
+print(os.environ.get("PATH"))
+print(os.getenv("HOME", "default"))
+
+# Definir variavel de ambiente
+os.environ["MINHA_VAR"] = "valor"
+
+# Usuario atual
+print(os.getlogin())
+
+# ID do processo atual
+print(os.getpid())
+\end{lstlisting}
+
+\section{Diretórios}
+
+\begin{lstlisting}
+import os
+
+# Diretorio atual
+print(os.getcwd())
+
+# Mudar diretorio
+os.chdir("/home/user/outro")
+
+# Criar diretorio
+os.mkdir("nova_pasta")
+os.makedirs("pasta1/pasta2/pasta3", exist_ok=True)
+
+# Remover diretorio vazio
+os.rmdir("nova_pasta")
+
+# Listar diretorio
+contents = os.listdir(".")
+for item in contents:
+    print(item)
+
+# Percorrer todos os diretorios
+for root, dirs, files in os.walk("."):
+    print(f"Diretorio: {root}")
+    print(f"  Arquivos: {files}")
+\end{lstlisting}
+
+\section{Arquivos}
+
+\begin{lstlisting}
+import os
+from datetime import datetime
+
+# Renomear arquivo/pasta
+os.rename("antigo.txt", "novo.txt")
+
+# Remover arquivo
+os.remove("arquivo.txt")
+
+# Verificar se existe
+print(os.path.exists("arquivo.txt"))
+
+# Tamanho em bytes
+size = os.path.getsize("arquivo.txt")
+
+# Data de modificacao
+mtime = os.path.getmtime("arquivo.txt")
+print(datetime.fromtimestamp(mtime))
+\end{lstlisting}
+
+\section{Caminhos (os.path)}
+
+\begin{lstlisting}
+import os
+
+path = "/home/user/documentos/arquivo.txt"
+
+# Juntar caminhos
+full_path = os.path.join("pasta", "subpasta", "arquivo.txt")
+
+# Separar diretorio e arquivo
+dirname = os.path.dirname(path)   # /home/user/documentos
+basename = os.path.basename(path)  # arquivo.txt
+
+# Separar nome e extensao
+name, ext = os.path.splitext("arquivo.txt")
+print(name, ext)  # arquivo .txt
+
+# Caminho absoluto
+abs_path = os.path.abspath("arquivo.txt")
+
+# Verificacoes
+print(os.path.exists(path))    # existe?
+print(os.path.isfile(path))    # e arquivo?
+print(os.path.isdir(path))     # e diretorio?
+print(os.path.isabs(path))     # e absoluto?
+\end{lstlisting}
+
+\section{Executando Comandos}
+
+\begin{lstlisting}
+import os
+import subprocess
+
+# Executar comando simples
+exit_code = os.system("dir" if os.name == "nt" else "ls")
+
+# Usar subprocess (recomendado)
+result = subprocess.run(["ls", "-la"], capture_output=True, text=True)
+print(result.stdout)
+print(result.returncode)
+\end{lstlisting}
+
+\section{Exemplo: Organizar Arquivos}
+
+\begin{lstlisting}
+import os
+import shutil
+
+def organize_by_extension(folder: str) -> None:
+    """Organiza arquivos por extensao."""
+    for filename in os.listdir(folder):
+        filepath = os.path.join(folder, filename)
+        
+        if os.path.isfile(filepath):
+            _, ext = os.path.splitext(filename)
+            ext = ext.lower().strip(".") or "outros"
+            
+            ext_folder = os.path.join(folder, ext)
+            os.makedirs(ext_folder, exist_ok=True)
+            
+            dest = os.path.join(ext_folder, filename)
+            shutil.move(filepath, dest)
+\end{lstlisting}
+

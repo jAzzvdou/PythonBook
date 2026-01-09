@@ -1,0 +1,182 @@
+\chapter{pathlib}
+
+\section{O que é o pathlib?}
+
+\textbf{pathlib} é um módulo da biblioteca padrão para manipulação de caminhos de arquivos de forma orientada a objetos. É mais moderno e pythônico que o \code{os.path}.
+
+\subsection{Importação}
+
+\begin{lstlisting}
+from pathlib import Path
+\end{lstlisting}
+
+\section{Criando Caminhos}
+
+\begin{lstlisting}
+from pathlib import Path
+
+# Diretorio atual
+current = Path(".")
+current = Path.cwd()
+
+# Home do usuario
+home = Path.home()
+
+# Caminho especifico
+path = Path("/home/user/documents")
+path = Path("C:/Users/user/Documents")  # Windows
+
+# Concatenar caminhos
+path = Path("/home/user") / "documents" / "file.txt"
+path = Path.home() / "Downloads" / "arquivo.pdf"
+
+# A partir de string
+path = Path(r"C:\Users\user\file.txt")
+\end{lstlisting}
+
+\section{Propriedades do Caminho}
+
+\begin{lstlisting}
+from pathlib import Path
+
+path = Path("/home/user/documents/report.pdf")
+
+# Componentes
+print(path.name)        # "report.pdf"
+print(path.stem)        # "report"
+print(path.suffix)      # ".pdf"
+print(path.parent)      # "/home/user/documents"
+print(path.anchor)      # "/"
+print(path.parts)       # ('/', 'home', 'user', 'documents', 'report.pdf')
+
+# Caminho absoluto
+print(path.absolute())
+print(path.resolve())   # resolve links simbolicos
+
+# Verificacoes
+print(path.exists())
+print(path.is_file())
+print(path.is_dir())
+print(path.is_absolute())
+\end{lstlisting}
+
+\section{Manipulação de Caminhos}
+
+\begin{lstlisting}
+from pathlib import Path
+
+path = Path("/home/user/file.txt")
+
+# Mudar extensao
+new_path = path.with_suffix(".pdf")    # /home/user/file.pdf
+
+# Mudar nome
+new_path = path.with_name("novo.txt")  # /home/user/novo.txt
+
+# Mudar stem (nome sem extensao)
+new_path = path.with_stem("relatorio") # /home/user/relatorio.txt
+
+# Relativo a outro caminho
+base = Path("/home/user")
+relative = path.relative_to(base)      # "file.txt"
+\end{lstlisting}
+
+\section{Operações com Arquivos}
+
+\begin{lstlisting}
+from pathlib import Path
+
+path = Path("arquivo.txt")
+
+# Ler arquivo
+content = path.read_text(encoding="utf-8")
+bytes_content = path.read_bytes()
+
+# Escrever arquivo
+path.write_text("Conteudo do arquivo", encoding="utf-8")
+path.write_bytes(b"bytes")
+
+# Informacoes
+stat = path.stat()
+print(stat.st_size)       # tamanho em bytes
+print(stat.st_mtime)      # data de modificacao
+
+# Renomear/Mover
+new_path = path.rename("novo_nome.txt")
+
+# Copiar (usando shutil)
+import shutil
+shutil.copy(path, "destino.txt")
+
+# Deletar
+path.unlink()             # arquivo
+path.unlink(missing_ok=True)  # sem erro se nao existir
+\end{lstlisting}
+
+\section{Operações com Diretórios}
+
+\begin{lstlisting}
+from pathlib import Path
+
+dir_path = Path("meu_diretorio")
+
+# Criar diretorio
+dir_path.mkdir()
+dir_path.mkdir(parents=True, exist_ok=True)
+
+# Remover diretorio (vazio)
+dir_path.rmdir()
+
+# Remover diretorio com conteudo
+import shutil
+shutil.rmtree(dir_path)
+
+# Listar conteudo
+for item in dir_path.iterdir():
+    print(item.name)
+\end{lstlisting}
+
+\section{Busca de Arquivos}
+
+\begin{lstlisting}
+from pathlib import Path
+
+dir_path = Path(".")
+
+# glob - buscar por padrao
+for py_file in dir_path.glob("*.py"):
+    print(py_file)
+
+# rglob - busca recursiva
+for py_file in dir_path.rglob("*.py"):
+    print(py_file)
+
+# Padroes
+dir_path.glob("*.txt")           # arquivos .txt
+dir_path.glob("**/*.py")         # recursivo
+dir_path.glob("data_*.csv")      # comeca com data_
+dir_path.glob("[0-9]*.log")      # comeca com numero
+\end{lstlisting}
+
+\section{Exemplo Prático}
+
+\begin{lstlisting}
+from pathlib import Path
+
+def organize_downloads(download_dir: Path) -> None:
+    """Organiza arquivos por extensao."""
+    for file in download_dir.iterdir():
+        if file.is_file():
+            ext = file.suffix.lower().strip(".") or "outros"
+            dest_dir = download_dir / ext
+            dest_dir.mkdir(exist_ok=True)
+            
+            dest_file = dest_dir / file.name
+            file.rename(dest_file)
+            print(f"Movido: {file.name} -> {ext}/")
+
+# Uso
+downloads = Path.home() / "Downloads"
+organize_downloads(downloads)
+\end{lstlisting}
+

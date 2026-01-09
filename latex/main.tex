@@ -1,0 +1,378 @@
+% ============================================
+% PythonBook - Uma Enciclopédia Prática de Python
+% ============================================
+\documentclass[12pt, a4paper, oneside]{book}
+
+% ============================================
+% PACOTES
+% ============================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Layout
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+
+% Cores e gráficos
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+
+% Tabelas
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+% Código fonte
+\usepackage{listings}
+\usepackage{inconsolata}
+
+% Links e referências
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+% Matemática
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Ícones e símbolos
+\usepackage{fontawesome5}
+\usepackage{pifont}
+
+% Caixas e destaques
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Outros
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ============================================
+% CORES DO TEMA
+% ============================================
+\definecolor{pythonblue}{RGB}{55, 118, 171}
+\definecolor{pythonyellow}{RGB}{255, 212, 59}
+\definecolor{codebg}{RGB}{248, 248, 248}
+\definecolor{codeframe}{RGB}{200, 200, 200}
+\definecolor{codecomment}{RGB}{106, 153, 85}
+\definecolor{codestring}{RGB}{163, 21, 21}
+\definecolor{codekeyword}{RGB}{0, 0, 255}
+\definecolor{codenumber}{RGB}{128, 128, 128}
+\definecolor{tipbg}{RGB}{232, 245, 233}
+\definecolor{warningbg}{RGB}{255, 243, 224}
+\definecolor{chaptercolor}{RGB}{55, 118, 171}
+
+% ============================================
+% CONFIGURAÇÃO DE CÓDIGO
+% ============================================
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codecomment}\itshape,
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    numberstyle=\tiny\color{codenumber},
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{codeframe},
+    framesep=5pt,
+    xleftmargin=15pt,
+    framexleftmargin=15pt,
+    aboveskip=12pt,
+    belowskip=12pt,
+    morekeywords={self, True, False, None, as, with, yield, async, await, match, case},
+    literate=
+        {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+        {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+        {ã}{{\~a}}1 {õ}{{\~o}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+        {ç}{{\c{c}}}1 {Ç}{{\c{C}}}1
+        {à}{{\`a}}1 {À}{{\`A}}1
+        {ê}{{\^e}}1 {Ê}{{\^E}}1
+}
+
+\lstdefinestyle{shellstyle}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codeframe},
+    framesep=5pt,
+    xleftmargin=15pt,
+    framexleftmargin=15pt,
+    aboveskip=12pt,
+    belowskip=12pt,
+}
+
+\lstset{style=pythonstyle}
+
+% ============================================
+% CAIXAS DE DESTAQUE
+% ============================================
+\newtcolorbox{tipbox}{
+    colback=tipbg,
+    colframe=green!60!black,
+    fonttitle=\bfseries,
+    title={\faLightbulb\ Dica},
+    breakable,
+    arc=3pt,
+    boxrule=1pt,
+    left=8pt,
+    right=8pt,
+    top=8pt,
+    bottom=8pt
+}
+
+\newtcolorbox{warningbox}{
+    colback=warningbg,
+    colframe=orange!80!black,
+    fonttitle=\bfseries,
+    title={\faExclamationTriangle\ Atenção},
+    breakable,
+    arc=3pt,
+    boxrule=1pt,
+    left=8pt,
+    right=8pt,
+    top=8pt,
+    bottom=8pt
+}
+
+\newtcolorbox{infobox}{
+    colback=blue!5,
+    colframe=pythonblue,
+    fonttitle=\bfseries,
+    title={\faInfoCircle\ Informação},
+    breakable,
+    arc=3pt,
+    boxrule=1pt,
+    left=8pt,
+    right=8pt,
+    top=8pt,
+    bottom=8pt
+}
+
+% ============================================
+% CONFIGURAÇÃO DE TÍTULOS
+% ============================================
+\titleformat{\chapter}[display]
+    {\normalfont\huge\bfseries\color{chaptercolor}}
+    {\chaptertitlename\ \thechapter}
+    {20pt}
+    {\Huge}
+
+\titleformat{\section}
+    {\normalfont\Large\bfseries\color{pythonblue}}
+    {\thesection}
+    {1em}
+    {}
+
+\titleformat{\subsection}
+    {\normalfont\large\bfseries\color{pythonblue!80}}
+    {\thesubsection}
+    {1em}
+    {}
+
+% ============================================
+% CABEÇALHO E RODAPÉ
+% ============================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{\textit{PythonBook - Uma Enciclopédia Prática de Python}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ============================================
+% CONFIGURAÇÃO DE HYPERREF
+% ============================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=pythonblue,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=green!50!black,
+    pdftitle={PythonBook - Uma Enciclopédia Prática de Python},
+    pdfauthor={},
+    pdfsubject={Programação Python},
+    pdfkeywords={Python, Programação, Data Science, Automação},
+    bookmarks=true,
+    bookmarksopen=true,
+}
+
+% ============================================
+% COMANDOS PERSONALIZADOS
+% ============================================
+\newcommand{\python}{\texttt{Python}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\filepath}[1]{\texttt{\small #1}}
+
+% ============================================
+% INÍCIO DO DOCUMENTO
+% ============================================
+\begin{document}
+
+% ============================================
+% CAPA
+% ============================================
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture,overlay]
+        % Fundo gradiente
+        \fill[pythonblue] (current page.south west) rectangle (current page.north east);
+        
+        % Padrão decorativo
+        \foreach \i in {0,1,...,20} {
+            \fill[pythonyellow, opacity=0.1] 
+                ($(current page.south west) + (\i*1cm, 0)$) 
+                rectangle 
+                ($(current page.south west) + (\i*1cm + 0.5cm, 30cm)$);
+        }
+        
+        % Círculos decorativos
+        \fill[white, opacity=0.1] (current page.north east) circle (8cm);
+        \fill[pythonyellow, opacity=0.2] (current page.south west) circle (6cm);
+    \end{tikzpicture}
+    
+    \vspace*{3cm}
+    
+    \begin{center}
+        % Logo Python estilizado
+        {\fontsize{80}{96}\selectfont \textcolor{white}{\faPython}}
+        
+        \vspace{1cm}
+        
+        {\fontsize{48}{58}\selectfont \textcolor{white}{\textbf{PythonBook}}}
+        
+        \vspace{0.5cm}
+        
+        {\fontsize{18}{22}\selectfont \textcolor{pythonyellow}{\textit{Uma Enciclopédia Prática de Python}}}
+        
+        \vspace{3cm}
+        
+        {\fontsize{14}{17}\selectfont \textcolor{white}{
+            Guia completo com exemplos práticos sobre\\[0.3cm]
+            bibliotecas, boas práticas e fundamentos
+        }}
+        
+        \vfill
+        
+        {\large \textcolor{white!80}{Janeiro 2026}}
+    \end{center}
+\end{titlepage}
+
+% ============================================
+% PÁGINA DE ROSTO
+% ============================================
+\newpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+    {\LARGE\textbf{PythonBook}}\\[0.5cm]
+    {\large Uma Enciclopédia Prática de Python}\\[2cm]
+    
+    {\large\textbf{Objetivos deste livro:}}\\[0.5cm]
+    \begin{itemize}[leftmargin=3cm, itemsep=0.3cm]
+        \item[\faPython] Servir como enciclopédia de consulta rápida
+        \item[\faGraduationCap] Ensinar conceitos de forma simples e direta
+        \item[\faCode] Fornecer exemplos reais e executáveis
+        \item[\faStar] Apresentar boas práticas de programação
+    \end{itemize}
+\end{center}
+\vspace*{\fill}
+
+% ============================================
+% SUMÁRIO
+% ============================================
+\tableofcontents
+
+% ============================================
+% PARTE I: FUNDAMENTOS
+% ============================================
+\part{Fundamentos}
+
+\include{chapters/boaspraticas}
+\include{chapters/fundamentos}
+
+% ============================================
+% PARTE II: MANIPULAÇÃO DE DADOS
+% ============================================
+\part{Manipulação e Análise de Dados}
+
+\include{chapters/pandas}
+\include{chapters/numpy}
+\include{chapters/polars}
+
+% ============================================
+% PARTE III: VISUALIZAÇÃO
+% ============================================
+\part{Visualização de Dados}
+
+\include{chapters/matplotlib}
+\include{chapters/seaborn}
+\include{chapters/plotly}
+\include{chapters/bokeh}
+
+% ============================================
+% PARTE IV: AUTOMAÇÃO
+% ============================================
+\part{Automação e Web Scraping}
+
+\include{chapters/requests}
+\include{chapters/beautifulsoup}
+\include{chapters/selenium}
+\include{chapters/pyautogui}
+
+% ============================================
+% PARTE V: UTILITÁRIAS
+% ============================================
+\part{Bibliotecas Utilitárias}
+
+\include{chapters/sqlalchemy}
+\include{chapters/arrow}
+\include{chapters/pathlib}
+\include{chapters/docx}
+\include{chapters/docxtpl}
+\include{chapters/docx2pdf}
+\include{chapters/pypdf2}
+\include{chapters/pywin32}
+\include{chapters/tkinter}
+\include{chapters/scipy}
+
+% ============================================
+% PARTE VI: BUILT-IN
+% ============================================
+\part{Módulos Built-in}
+
+\include{chapters/os}
+\include{chapters/sys}
+\include{chapters/subprocess}
+\include{chapters/re}
+\include{chapters/json}
+\include{chapters/datetime}
+\include{chapters/time}
+\include{chapters/logging}
+\include{chapters/threading}
+
+% ============================================
+% FIM DO DOCUMENTO
+% ============================================
+\end{document}
+

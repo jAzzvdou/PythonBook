@@ -1,0 +1,158 @@
+\chapter{logging}
+
+\section{O que é o módulo logging?}
+
+O módulo \textbf{logging} fornece um sistema flexível para emitir mensagens de log em aplicações Python. É mais poderoso que \code{print()} e permite controlar níveis, formatos e destinos dos logs.
+
+\section{Uso Básico}
+
+\begin{lstlisting}
+import logging
+
+# Configuracao basica
+logging.basicConfig(level=logging.DEBUG)
+
+# Niveis de log
+logging.debug("Mensagem de debug")
+logging.info("Mensagem informativa")
+logging.warning("Aviso!")
+logging.error("Erro!")
+logging.critical("Critico!")
+\end{lstlisting}
+
+\section{Níveis de Log}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Nível} & \textbf{Valor} & \textbf{Uso} \\
+\midrule
+DEBUG & 10 & Detalhes para diagnóstico \\
+INFO & 20 & Funcionamento normal \\
+WARNING & 30 & Algo inesperado \\
+ERROR & 40 & Problema sério \\
+CRITICAL & 50 & Falha grave \\
+\bottomrule
+\end{tabular}
+\caption{Níveis de log}
+\end{table}
+
+\section{Configuração Básica}
+
+\begin{lstlisting}
+import logging
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+    filename="app.log",
+    filemode="w"
+)
+
+logging.info("Aplicacao iniciada")
+\end{lstlisting}
+
+\section{Loggers Personalizados}
+
+\begin{lstlisting}
+import logging
+
+# Criar logger especifico
+logger = logging.getLogger("minha_app")
+logger.setLevel(logging.DEBUG)
+
+# Handler para console
+console_handler = logging.StreamHandler()
+console_handler.setLevel(logging.INFO)
+
+# Handler para arquivo
+file_handler = logging.FileHandler("app.log")
+file_handler.setLevel(logging.DEBUG)
+
+# Formato
+formatter = logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+console_handler.setFormatter(formatter)
+file_handler.setFormatter(formatter)
+
+# Adicionar handlers
+logger.addHandler(console_handler)
+logger.addHandler(file_handler)
+
+# Usar
+logger.info("Info vai para console e arquivo")
+logger.debug("Debug so vai para arquivo")
+\end{lstlisting}
+
+\section{Logs com Contexto}
+
+\begin{lstlisting}
+import logging
+
+logger = logging.getLogger(__name__)
+
+user = "Joao"
+action = "login"
+
+# Forma recomendada
+logger.info("Usuario %s realizou %s", user, action)
+
+# Com f-string
+logger.info(f"Usuario {user} realizou {action}")
+\end{lstlisting}
+
+\section{Logging de Exceções}
+
+\begin{lstlisting}
+import logging
+
+logger = logging.getLogger(__name__)
+
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    # exception() inclui o traceback
+    logger.exception("Erro na divisao")
+    
+    # Ou com error() e exc_info
+    # logger.error("Erro na divisao", exc_info=True)
+\end{lstlisting}
+
+\section{Exemplo: Setup de Logging}
+
+\begin{lstlisting}
+import logging
+import sys
+
+def setup_logging(log_file: str = "app.log", level: int = logging.INFO):
+    """Configura logging da aplicacao."""
+    logger = logging.getLogger("app")
+    logger.setLevel(logging.DEBUG)
+    
+    formatter = logging.Formatter(
+        "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+    )
+    
+    # Console
+    console = logging.StreamHandler(sys.stdout)
+    console.setLevel(level)
+    console.setFormatter(formatter)
+    
+    # Arquivo
+    file_handler = logging.FileHandler(log_file, encoding="utf-8")
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(formatter)
+    
+    logger.addHandler(console)
+    logger.addHandler(file_handler)
+    
+    return logger
+
+# Uso
+logger = setup_logging()
+logger.info("Aplicacao iniciada")
+\end{lstlisting}
+

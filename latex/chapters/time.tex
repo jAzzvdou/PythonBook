@@ -1,0 +1,132 @@
+\chapter{time}
+
+\section{O que é o módulo time?}
+
+O módulo \textbf{time} fornece funções relacionadas ao tempo, incluindo medição de tempo, pausas e timestamps. É mais baixo nível que datetime e ideal para medir performance.
+
+\section{Timestamp}
+
+\begin{lstlisting}
+import time
+
+# Timestamp atual (segundos desde 1 Jan 1970)
+timestamp = time.time()
+print(timestamp)
+
+# Timestamp em nanosegundos
+timestamp_ns = time.time_ns()
+
+# Converter para struct_time
+t = time.localtime(timestamp)
+print(t.tm_year, t.tm_mon, t.tm_mday)
+
+# UTC
+t_utc = time.gmtime(timestamp)
+\end{lstlisting}
+
+\section{Pausas (Sleep)}
+
+\begin{lstlisting}
+import time
+
+# Pausar por 2 segundos
+time.sleep(2)
+
+# Pausar por meio segundo
+time.sleep(0.5)
+
+# Pausar por 100 milissegundos
+time.sleep(0.1)
+\end{lstlisting}
+
+\section{Medição de Tempo}
+
+\begin{lstlisting}
+import time
+
+# time() - precisao normal
+start = time.time()
+result = sum(range(1000000))
+end = time.time()
+print(f"Tempo: {end - start:.4f} segundos")
+
+# perf_counter() - alta precisao (benchmarks)
+start = time.perf_counter()
+result = sum(range(1000000))
+end = time.perf_counter()
+print(f"Tempo: {end - start:.6f} segundos")
+
+# process_time() - tempo de CPU (exclui sleep)
+start = time.process_time()
+result = sum(range(1000000))
+time.sleep(1)
+end = time.process_time()
+print(f"Tempo CPU: {end - start:.4f} segundos")
+\end{lstlisting}
+
+\section{Formatação}
+
+\begin{lstlisting}
+import time
+
+# Tempo atual formatado
+print(time.strftime("%d/%m/%Y %H:%M:%S"))
+
+# A partir de struct_time
+t = time.localtime()
+formatted = time.strftime("%Y-%m-%d", t)
+print(formatted)
+
+# String para struct_time
+t = time.strptime("15/01/2024", "%d/%m/%Y")
+print(t.tm_year, t.tm_mon, t.tm_mday)
+\end{lstlisting}
+
+\section{Exemplo: Timer Decorator}
+
+\begin{lstlisting}
+import time
+from functools import wraps
+
+def timer(func):
+    """Decorator para medir tempo de execucao."""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        end = time.perf_counter()
+        print(f"{func.__name__} executou em {end - start:.4f}s")
+        return result
+    return wrapper
+
+# Uso
+@timer
+def slow_function():
+    time.sleep(1)
+    return "done"
+
+result = slow_function()
+\end{lstlisting}
+
+\section{Exemplo: Retry com Delay}
+
+\begin{lstlisting}
+import time
+from typing import Callable, Any
+
+def retry_with_delay(
+    func: Callable,
+    max_attempts: int = 3,
+    delay: float = 1.0
+) -> Any:
+    """Retry com atraso exponencial."""
+    for attempt in range(max_attempts):
+        try:
+            return func()
+        except Exception as e:
+            print(f"Tentativa {attempt + 1} falhou: {e}")
+            if attempt < max_attempts - 1:
+                time.sleep(delay * (2 ** attempt))
+    raise Exception("Max attempts exceeded")
+\end{lstlisting}
+

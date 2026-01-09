@@ -1,0 +1,163 @@
+\chapter{PyPDF2}
+
+\section{O que é o PyPDF2?}
+
+\textbf{PyPDF2} é uma biblioteca para manipulação de arquivos PDF em Python. Permite ler, mesclar, dividir, rotacionar e extrair texto de PDFs.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install PyPDF2
+\end{lstlisting}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader, PdfWriter, PdfMerger
+\end{lstlisting}
+
+\section{Leitura de PDF}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader
+
+# Abrir PDF
+reader = PdfReader("documento.pdf")
+
+# Informacoes
+print(f"Paginas: {len(reader.pages)}")
+print(f"Metadata: {reader.metadata}")
+
+# Extrair texto
+for page in reader.pages:
+    text = page.extract_text()
+    print(text)
+
+# Pagina especifica
+page = reader.pages[0]
+text = page.extract_text()
+\end{lstlisting}
+
+\section{Mesclar PDFs}
+
+\begin{lstlisting}
+from PyPDF2 import PdfMerger
+
+merger = PdfMerger()
+
+# Adicionar arquivos
+merger.append("documento1.pdf")
+merger.append("documento2.pdf")
+merger.append("documento3.pdf")
+
+# Adicionar paginas especificas
+merger.append("outro.pdf", pages=(0, 3))  # paginas 1-3
+
+# Salvar
+merger.write("merged.pdf")
+merger.close()
+\end{lstlisting}
+
+\section{Dividir PDF}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader, PdfWriter
+
+reader = PdfReader("documento.pdf")
+
+# Extrair paginas especificas
+for i, page in enumerate(reader.pages):
+    writer = PdfWriter()
+    writer.add_page(page)
+    
+    with open(f"pagina_{i+1}.pdf", "wb") as output:
+        writer.write(output)
+
+# Extrair intervalo
+writer = PdfWriter()
+for i in range(2, 5):  # paginas 3-5
+    writer.add_page(reader.pages[i])
+
+with open("paginas_3_a_5.pdf", "wb") as output:
+    writer.write(output)
+\end{lstlisting}
+
+\section{Rotacionar Páginas}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader, PdfWriter
+
+reader = PdfReader("documento.pdf")
+writer = PdfWriter()
+
+for page in reader.pages:
+    page.rotate(90)  # 90, 180, 270
+    writer.add_page(page)
+
+with open("rotacionado.pdf", "wb") as output:
+    writer.write(output)
+\end{lstlisting}
+
+\section{PDF com Senha}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader, PdfWriter
+
+# Ler PDF protegido
+reader = PdfReader("protegido.pdf")
+if reader.is_encrypted:
+    reader.decrypt("senha123")
+
+# Criar PDF protegido
+writer = PdfWriter()
+writer.add_page(reader.pages[0])
+writer.encrypt("nova_senha")
+
+with open("novo_protegido.pdf", "wb") as output:
+    writer.write(output)
+\end{lstlisting}
+
+\section{Adicionar Marca d'Água}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader, PdfWriter
+
+# PDF original e marca d'agua
+original = PdfReader("documento.pdf")
+watermark = PdfReader("marca_dagua.pdf")
+
+writer = PdfWriter()
+
+for page in original.pages:
+    page.merge_page(watermark.pages[0])
+    writer.add_page(page)
+
+with open("com_marca.pdf", "wb") as output:
+    writer.write(output)
+\end{lstlisting}
+
+\section{Metadados}
+
+\begin{lstlisting}
+from PyPDF2 import PdfReader, PdfWriter
+
+reader = PdfReader("documento.pdf")
+
+# Ler metadados
+print(reader.metadata.title)
+print(reader.metadata.author)
+print(reader.metadata.subject)
+
+# Adicionar metadados
+writer = PdfWriter()
+for page in reader.pages:
+    writer.add_page(page)
+
+writer.add_metadata({
+    "/Title": "Meu Documento",
+    "/Author": "Joao Silva",
+    "/Subject": "Exemplo"
+})
+
+with open("com_metadata.pdf", "wb") as output:
+    writer.write(output)
+\end{lstlisting}
+

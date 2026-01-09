@@ -1,0 +1,441 @@
+\chapter{Pandas}
+
+\section{O que é o Pandas?}
+
+\textbf{Pandas} é a biblioteca mais popular para manipulação e análise de dados em Python. Ela oferece estruturas de dados flexíveis e ferramentas poderosas para trabalhar com dados tabulares (como planilhas Excel ou tabelas SQL).
+
+\subsection{Instalação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install pandas
+\end{lstlisting}
+
+\subsection{Importação Padrão}
+
+\begin{lstlisting}
+import pandas as pd
+\end{lstlisting}
+
+\section{Estruturas de Dados}
+
+\subsection{Series}
+
+Uma \textbf{Series} é uma estrutura unidimensional (como uma coluna de uma planilha).
+
+\begin{lstlisting}
+import pandas as pd
+
+# Criar Series a partir de lista
+numbers: pd.Series = pd.Series([10, 20, 30, 40, 50])
+print(numbers)
+# 0    10
+# 1    20
+# 2    30
+# 3    40
+# 4    50
+
+# Series com indice personalizado
+sales: pd.Series = pd.Series(
+    [100, 150, 200],
+    index=["Jan", "Feb", "Mar"],
+    name="Sales"
+)
+
+# Acessando valores
+print(sales["Jan"])     # 100
+print(sales[0])         # 100
+
+# Operacoes
+print(sales.sum())      # 450
+print(sales.mean())     # 150.0
+print(sales.max())      # 200
+\end{lstlisting}
+
+\subsection{DataFrame}
+
+Um \textbf{DataFrame} é uma estrutura bidimensional (como uma planilha completa).
+
+\begin{lstlisting}
+import pandas as pd
+
+# Criar DataFrame a partir de dicionario
+data: dict = {
+    "name": ["Ana", "Bob", "Carol"],
+    "age": [25, 30, 35],
+    "city": ["SP", "RJ", "MG"]
+}
+df: pd.DataFrame = pd.DataFrame(data)
+print(df)
+#     name  age city
+# 0    Ana   25   SP
+# 1    Bob   30   RJ
+# 2  Carol   35   MG
+
+# Informacoes basicas
+print(df.shape)      # (3, 3) - linhas x colunas
+print(df.columns)    # Index(['name', 'age', 'city'])
+print(df.dtypes)     # tipos de cada coluna
+print(df.info())     # resumo completo
+print(df.describe()) # estatisticas numericas
+\end{lstlisting}
+
+\section{Leitura e Escrita de Dados}
+
+\subsection{CSV}
+
+\begin{lstlisting}
+# Ler CSV
+df: pd.DataFrame = pd.read_csv("data.csv")
+
+# Parametros uteis
+df = pd.read_csv(
+    "data.csv",
+    sep=";",                    # separador
+    encoding="utf-8",           # codificacao
+    header=0,                   # linha do cabecalho
+    index_col="id",             # coluna como indice
+    usecols=["name", "age"],    # colunas especificas
+    nrows=100,                  # primeiras N linhas
+    na_values=["N/A", "null"]   # valores para NaN
+)
+
+# Salvar CSV
+df.to_csv("output.csv", index=False)
+\end{lstlisting}
+
+\subsection{Excel}
+
+\begin{lstlisting}
+# Ler Excel (requer openpyxl)
+df: pd.DataFrame = pd.read_excel("data.xlsx")
+
+# Ler aba especifica
+df = pd.read_excel("data.xlsx", sheet_name="Sheet2")
+
+# Ler multiplas abas
+sheets: dict = pd.read_excel("data.xlsx", sheet_name=None)
+
+# Salvar Excel
+df.to_excel("output.xlsx", index=False, sheet_name="Data")
+
+# Salvar multiplas abas
+with pd.ExcelWriter("output.xlsx") as writer:
+    df1.to_excel(writer, sheet_name="Sheet1")
+    df2.to_excel(writer, sheet_name="Sheet2")
+\end{lstlisting}
+
+\section{Seleção de Dados}
+
+\subsection{Seleção de Colunas}
+
+\begin{lstlisting}
+# Uma coluna (retorna Series)
+names: pd.Series = df["name"]
+
+# Multiplas colunas (retorna DataFrame)
+subset: pd.DataFrame = df[["name", "age"]]
+
+# Acessar por atributo (se nome for valido)
+names = df.name
+\end{lstlisting}
+
+\subsection{Seleção de Linhas}
+
+\begin{lstlisting}
+# loc - selecao por rotulo/indice
+df.loc[0]              # primeira linha (por rotulo)
+df.loc[0:2]            # linhas 0, 1, 2
+df.loc[0, "name"]      # valor especifico
+df.loc[0:2, ["name", "age"]]  # subset
+
+# iloc - selecao por posicao
+df.iloc[0]             # primeira linha
+df.iloc[0:2]           # linhas 0, 1 (sem incluir 2)
+df.iloc[0, 0]          # primeiro valor
+df.iloc[0:2, 0:2]      # subset 2x2
+\end{lstlisting}
+
+\subsection{Filtros}
+
+\begin{lstlisting}
+# Filtro simples
+adults = df[df["age"] >= 18]
+
+# Multiplos filtros
+result = df[(df["age"] >= 18) & (df["city"] == "SP")]
+result = df[(df["age"] < 18) | (df["age"] > 60)]
+
+# isin - valores em lista
+result = df[df["city"].isin(["SP", "RJ"])]
+
+# query - sintaxe SQL-like
+result = df.query("age >= 18 and city == 'SP'")
+result = df.query("age > @min_age")  # variaveis externas
+
+# between - intervalo
+result = df[df["age"].between(18, 30)]
+\end{lstlisting}
+
+\section{Manipulação de Dados}
+
+\subsection{Adicionar/Remover Colunas}
+
+\begin{lstlisting}
+# Adicionar coluna
+df["country"] = "Brazil"
+df["age_doubled"] = df["age"] * 2
+
+# Remover colunas
+df = df.drop(columns=["temp_col"])
+df = df.drop(columns=["col1", "col2"])
+
+# Renomear colunas
+df = df.rename(columns={"old_name": "new_name"})
+\end{lstlisting}
+
+\subsection{Valores Faltantes}
+
+\begin{lstlisting}
+# Verificar NaN
+print(df.isna().sum())     # contagem por coluna
+print(df.isna().any())     # algum NaN por coluna?
+
+# Remover linhas com NaN
+df_clean = df.dropna()
+df_clean = df.dropna(subset=["name", "age"])
+
+# Preencher NaN
+df_filled = df.fillna(0)
+df_filled = df.fillna({"age": 0, "city": "Unknown"})
+df_filled = df.fillna(method="ffill")  # forward fill
+
+# Substituir valores
+df["city"] = df["city"].replace("SP", "Sao Paulo")
+\end{lstlisting}
+
+\section{Agregação e Agrupamento}
+
+\subsection{Funções de Agregação}
+
+\begin{lstlisting}
+# Estatisticas basicas
+df["age"].sum()
+df["age"].mean()
+df["age"].median()
+df["age"].std()
+df["age"].min()
+df["age"].max()
+df["age"].count()
+
+# Multiplas estatisticas
+df["age"].agg(["mean", "std", "min", "max"])
+
+# Agregacao em todas as colunas numericas
+df.sum()
+df.mean()
+\end{lstlisting}
+
+\subsection{GroupBy}
+
+\begin{lstlisting}
+import pandas as pd
+
+df = pd.DataFrame({
+    "department": ["IT", "IT", "HR", "HR", "Sales"],
+    "name": ["Ana", "Bob", "Carol", "David", "Eve"],
+    "salary": [5000, 6000, 4500, 4800, 5500]
+})
+
+# Agrupar por coluna
+grouped = df.groupby("department")
+
+# Agregacao
+print(grouped["salary"].mean())
+# department
+# HR       4650.0
+# IT       5500.0
+# Sales    5500.0
+
+# Multiplas agregacoes
+result = grouped["salary"].agg(["mean", "sum", "count"])
+
+# Agregacao com funcoes diferentes por coluna
+result = grouped.agg({
+    "salary": ["mean", "sum"],
+    "name": "count"
+})
+
+# Agrupar por multiplas colunas
+grouped = df.groupby(["department", "year"])
+\end{lstlisting}
+
+\section{Junção de DataFrames}
+
+\subsection{Merge (JOIN)}
+
+\begin{lstlisting}
+import pandas as pd
+
+# DataFrames de exemplo
+users = pd.DataFrame({
+    "user_id": [1, 2, 3],
+    "name": ["Ana", "Bob", "Carol"]
+})
+
+orders = pd.DataFrame({
+    "order_id": [101, 102, 103],
+    "user_id": [1, 2, 1],
+    "amount": [100, 200, 150]
+})
+
+# INNER JOIN (padrao)
+result = pd.merge(users, orders, on="user_id")
+
+# LEFT JOIN
+result = pd.merge(users, orders, on="user_id", how="left")
+
+# RIGHT JOIN
+result = pd.merge(users, orders, on="user_id", how="right")
+
+# OUTER JOIN
+result = pd.merge(users, orders, on="user_id", how="outer")
+
+# Colunas com nomes diferentes
+result = pd.merge(
+    users, orders,
+    left_on="user_id",
+    right_on="customer_id"
+)
+\end{lstlisting}
+
+\subsection{Concat}
+
+\begin{lstlisting}
+# Concatenar verticalmente (empilhar)
+df_combined = pd.concat([df1, df2, df3])
+
+# Concatenar horizontalmente
+df_combined = pd.concat([df1, df2], axis=1)
+
+# Ignorar indice original
+df_combined = pd.concat([df1, df2], ignore_index=True)
+\end{lstlisting}
+
+\section{Transformações}
+
+\subsection{Apply}
+
+\begin{lstlisting}
+# Apply em Series
+df["name_upper"] = df["name"].apply(str.upper)
+df["name_upper"] = df["name"].apply(lambda x: x.upper())
+
+# Apply com funcao customizada
+def categorize_age(age: int) -> str:
+    if age < 18:
+        return "Minor"
+    elif age < 60:
+        return "Adult"
+    return "Senior"
+
+df["age_category"] = df["age"].apply(categorize_age)
+
+# Apply em DataFrame (por linha)
+def row_summary(row):
+    return f"{row['name']} ({row['age']})"
+
+df["summary"] = df.apply(row_summary, axis=1)
+\end{lstlisting}
+
+\subsection{Pivot e Melt}
+
+\begin{lstlisting}
+# Pivot - transformar linhas em colunas
+df_pivot = df.pivot(index="date", columns="category", values="amount")
+
+# Pivot table - com agregacao
+df_pivot = pd.pivot_table(
+    df,
+    index="date",
+    columns="category",
+    values="amount",
+    aggfunc="sum"
+)
+
+# Melt - transformar colunas em linhas
+df_melted = df.melt(
+    id_vars=["name"],
+    value_vars=["jan", "feb", "mar"],
+    var_name="month",
+    value_name="sales"
+)
+\end{lstlisting}
+
+\section{Ordenação e Ranking}
+
+\begin{lstlisting}
+# Ordenar por coluna
+df_sorted = df.sort_values("age")
+df_sorted = df.sort_values("age", ascending=False)
+
+# Ordenar por multiplas colunas
+df_sorted = df.sort_values(["city", "age"], ascending=[True, False])
+
+# Ordenar por indice
+df_sorted = df.sort_index()
+
+# Ranking
+df["salary_rank"] = df["salary"].rank(ascending=False)
+\end{lstlisting}
+
+\section{Trabalhando com Datas}
+
+\begin{lstlisting}
+import pandas as pd
+
+# Converter para datetime
+df["date"] = pd.to_datetime(df["date"])
+df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+
+# Extrair componentes
+df["year"] = df["date"].dt.year
+df["month"] = df["date"].dt.month
+df["day"] = df["date"].dt.day
+df["day_name"] = df["date"].dt.day_name()
+df["quarter"] = df["date"].dt.quarter
+
+# Filtrar por data
+start = "2024-01-01"
+end = "2024-12-31"
+df_filtered = df[(df["date"] >= start) & (df["date"] <= end)]
+
+# Resample - agregar por periodo
+df_monthly = df.resample("M", on="date")["amount"].sum()
+df_daily = df.resample("D", on="date")["amount"].mean()
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{pd.read\_csv()} & Ler arquivo CSV \\
+\code{df.to\_csv()} & Salvar como CSV \\
+\code{df.head()} & Primeiras linhas \\
+\code{df.tail()} & Últimas linhas \\
+\code{df.info()} & Informações do DataFrame \\
+\code{df.describe()} & Estatísticas descritivas \\
+\code{df.loc[]} & Seleção por rótulo \\
+\code{df.iloc[]} & Seleção por posição \\
+\code{df.groupby()} & Agrupar dados \\
+\code{pd.merge()} & Juntar DataFrames \\
+\code{df.apply()} & Aplicar função \\
+\code{df.sort\_values()} & Ordenar dados \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Pandas}
+\end{table}
+

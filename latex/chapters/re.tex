@@ -1,0 +1,134 @@
+\chapter{re (Expressões Regulares)}
+
+\section{O que é o módulo re?}
+
+O módulo \textbf{re} fornece suporte a expressões regulares (regex) em Python. Expressões regulares são padrões de busca poderosos para encontrar, validar e manipular texto.
+
+\section{Funções Básicas}
+
+\begin{lstlisting}
+import re
+
+text = "O telefone e 11-99999-8888"
+
+# search - primeira ocorrencia
+match = re.search(r"\d{2}-\d{5}-\d{4}", text)
+if match:
+    print(f"Encontrado: {match.group()}")
+
+# match - verifica inicio da string
+match = re.match(r"Python", "Python e incrivel")
+
+# findall - todas as ocorrencias
+emails = re.findall(r"[\w.]+@[\w.]+\.\w+", text)
+
+# finditer - iterador de matches
+for match in re.finditer(r"\d+", text):
+    print(f"{match.group()} na posicao {match.start()}")
+
+# sub - substituir
+new_text = re.sub(r"\d+", "XXX", text)
+
+# split - dividir
+parts = re.split(r"[,;\s]+", text)
+\end{lstlisting}
+
+\section{Sintaxe de Padrões}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Padrão} & \textbf{Descrição} \\
+\midrule
+\code{.} & Qualquer caractere \\
+\code{\^{}} & Início da string \\
+\code{\$} & Fim da string \\
+\code{\textbackslash d} & Dígito [0-9] \\
+\code{\textbackslash D} & Não-dígito \\
+\code{\textbackslash w} & Alfanumérico \\
+\code{\textbackslash W} & Não-alfanumérico \\
+\code{\textbackslash s} & Espaço em branco \\
+\code{\textbackslash S} & Não-espaço \\
+\code{*} & 0 ou mais \\
+\code{+} & 1 ou mais \\
+\code{?} & 0 ou 1 \\
+\code{\{n\}} & Exatamente n \\
+\code{\{n,m\}} & Entre n e m \\
+\bottomrule
+\end{tabular}
+\caption{Padrões de expressões regulares}
+\end{table}
+
+\section{Grupos}
+
+\begin{lstlisting}
+import re
+
+text = "Joao tem 25 anos e Maria tem 30 anos"
+
+# Grupos de captura
+pattern = r"(\w+) tem (\d+) anos"
+matches = re.findall(pattern, text)
+print(matches)  # [('Joao', '25'), ('Maria', '30')]
+
+# Acessar grupos
+match = re.search(pattern, text)
+if match:
+    print(match.group(0))  # match completo
+    print(match.group(1))  # "Joao"
+    print(match.group(2))  # "25"
+
+# Grupos nomeados
+pattern = r"(?P<nome>\w+) tem (?P<idade>\d+) anos"
+match = re.search(pattern, text)
+if match:
+    print(match.group("nome"))
+    print(match.groupdict())
+\end{lstlisting}
+
+\section{Flags}
+
+\begin{lstlisting}
+import re
+
+text = "Python PYTHON python"
+
+# Case insensitive
+print(re.findall(r"python", text, re.IGNORECASE))
+
+# Multiline
+text = "linha1\nlinha2\nlinha3"
+print(re.findall(r"^\w+", text, re.MULTILINE))
+
+# Combinar flags
+flags = re.IGNORECASE | re.MULTILINE
+\end{lstlisting}
+
+\section{Exemplos Práticos}
+
+\begin{lstlisting}
+import re
+
+# Validar email
+def is_valid_email(email: str) -> bool:
+    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    return bool(re.match(pattern, email))
+
+# Validar CPF
+def validate_cpf_format(cpf: str) -> bool:
+    pattern = r"^\d{3}\.\d{3}\.\d{3}-\d{2}$"
+    return bool(re.match(pattern, cpf))
+
+# Extrair URLs
+def extract_urls(text: str) -> list:
+    pattern = r"https?://[^\s<>\"']+"
+    return re.findall(pattern, text)
+
+# Limpar texto
+def clean_text(text: str) -> str:
+    text = re.sub(r"<[^>]+>", "", text)  # remove HTML
+    text = re.sub(r"\s+", " ", text)      # normaliza espacos
+    return text.strip()
+\end{lstlisting}
+

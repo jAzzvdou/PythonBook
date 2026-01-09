@@ -1,0 +1,336 @@
+\chapter{Matplotlib}
+
+\section{O que é o Matplotlib?}
+
+\textbf{Matplotlib} é a biblioteca mais popular para criação de gráficos em Python. É altamente customizável e serve como base para outras bibliotecas de visualização como Seaborn.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install matplotlib
+\end{lstlisting}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+\end{lstlisting}
+
+\section{Conceitos Básicos}
+
+\subsection{Figure e Axes}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+# Figure = container para todos os elementos
+# Axes = area do grafico (onde os dados sao plotados)
+
+# Criar figure e axes
+fig, ax = plt.subplots()
+
+# Plotar dados
+ax.plot([1, 2, 3, 4], [1, 4, 2, 3])
+
+# Adicionar titulos e labels
+ax.set_title("Meu Grafico")
+ax.set_xlabel("Eixo X")
+ax.set_ylabel("Eixo Y")
+
+# Exibir
+plt.show()
+\end{lstlisting}
+
+\section{Tipos de Gráficos}
+
+\subsection{Gráfico de Linha}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y1 = np.sin(x)
+y2 = np.cos(x)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+ax.plot(x, y1, label="Seno", color="blue", linewidth=2)
+ax.plot(x, y2, label="Cosseno", color="red", linestyle="--")
+
+ax.set_title("Funcoes Trigonometricas")
+ax.set_xlabel("X")
+ax.set_ylabel("Y")
+ax.legend()
+ax.grid(True, alpha=0.3)
+
+plt.show()
+\end{lstlisting}
+
+\subsection{Gráfico de Barras}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+categories = ["A", "B", "C", "D", "E"]
+values = [23, 45, 56, 78, 32]
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+bars = ax.bar(categories, values, color="steelblue", edgecolor="black")
+
+# Adicionar valores nas barras
+for bar, val in zip(bars, values):
+    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1,
+            str(val), ha="center", fontsize=10)
+
+ax.set_title("Grafico de Barras")
+ax.set_xlabel("Categorias")
+ax.set_ylabel("Valores")
+
+plt.show()
+\end{lstlisting}
+
+\subsection{Gráfico de Dispersão (Scatter)}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+np.random.seed(42)
+x = np.random.randn(100)
+y = x + np.random.randn(100) * 0.5
+colors = np.random.rand(100)
+sizes = np.abs(np.random.randn(100)) * 200
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+scatter = ax.scatter(x, y, c=colors, s=sizes, alpha=0.6, cmap="viridis")
+
+ax.set_title("Grafico de Dispersao")
+ax.set_xlabel("X")
+ax.set_ylabel("Y")
+
+plt.colorbar(scatter, label="Cor")
+plt.show()
+\end{lstlisting}
+
+\subsection{Histograma}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+np.random.seed(42)
+data = np.random.randn(1000)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+ax.hist(data, bins=30, color="steelblue", edgecolor="black", alpha=0.7)
+
+ax.set_title("Histograma - Distribuicao Normal")
+ax.set_xlabel("Valor")
+ax.set_ylabel("Frequencia")
+ax.axvline(data.mean(), color="red", linestyle="--", label=f"Media: {data.mean():.2f}")
+ax.legend()
+
+plt.show()
+\end{lstlisting}
+
+\subsection{Gráfico de Pizza}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+labels = ["Python", "JavaScript", "Java", "C++", "Outros"]
+sizes = [35, 25, 20, 10, 10]
+colors = ["#3776ab", "#f7df1e", "#f89820", "#00599C", "#999999"]
+explode = (0.05, 0, 0, 0, 0)
+
+fig, ax = plt.subplots(figsize=(10, 8))
+
+ax.pie(sizes, explode=explode, labels=labels, colors=colors,
+       autopct="%1.1f%%", startangle=90, shadow=True)
+
+ax.set_title("Linguagens de Programacao Mais Populares")
+
+plt.show()
+\end{lstlisting}
+
+\subsection{Box Plot}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+np.random.seed(42)
+data = [np.random.normal(0, std, 100) for std in range(1, 5)]
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+bp = ax.boxplot(data, patch_artist=True)
+
+colors = ["lightblue", "lightgreen", "lightyellow", "lightpink"]
+for patch, color in zip(bp["boxes"], colors):
+    patch.set_facecolor(color)
+
+ax.set_title("Box Plot - Comparacao de Distribuicoes")
+ax.set_xlabel("Grupo")
+ax.set_ylabel("Valor")
+ax.set_xticklabels(["Grupo 1", "Grupo 2", "Grupo 3", "Grupo 4"])
+
+plt.show()
+\end{lstlisting}
+
+\section{Subplots}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+
+# Grid 2x2
+fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+
+# Grafico 1: Linha
+axes[0, 0].plot(x, np.sin(x), color="blue")
+axes[0, 0].set_title("Seno")
+
+# Grafico 2: Linha
+axes[0, 1].plot(x, np.cos(x), color="red")
+axes[0, 1].set_title("Cosseno")
+
+# Grafico 3: Barras
+categories = ["A", "B", "C", "D"]
+values = [25, 40, 30, 55]
+axes[1, 0].bar(categories, values, color="green")
+axes[1, 0].set_title("Barras")
+
+# Grafico 4: Dispersao
+axes[1, 1].scatter(np.random.rand(50), np.random.rand(50), color="purple")
+axes[1, 1].set_title("Dispersao")
+
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\section{Personalização}
+
+\subsection{Estilos}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+# Ver estilos disponiveis
+print(plt.style.available)
+
+# Usar estilo
+plt.style.use("seaborn-v0_8-whitegrid")
+
+# Estilos populares:
+# "seaborn-v0_8-whitegrid"
+# "ggplot"
+# "fivethirtyeight"
+# "dark_background"
+\end{lstlisting}
+
+\subsection{Cores e Formatação}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# Diferentes formatos de cor
+ax.plot(x, np.sin(x), color="blue")           # nome
+ax.plot(x, np.sin(x+1), color="#FF5733")      # hex
+ax.plot(x, np.sin(x+2), color=(0.1, 0.5, 0.8)) # RGB
+ax.plot(x, np.sin(x+3), color="C3")           # paleta padrao
+
+# Estilos de linha
+# "-" solida, "--" tracejada, ":" pontilhada, "-." traco-ponto
+
+# Marcadores
+# "o" circulo, "s" quadrado, "^" triangulo, "*" estrela
+
+ax.plot(x, np.sin(x+4), "r--o", markersize=4)
+
+plt.show()
+\end{lstlisting}
+
+\subsection{Textos e Anotações}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+ax.plot(x, y)
+
+# Texto simples
+ax.text(5, 0.5, "Texto aqui", fontsize=12, color="red")
+
+# Anotacao com seta
+ax.annotate("Maximo", xy=(np.pi/2, 1), xytext=(4, 0.8),
+            arrowprops=dict(arrowstyle="->", color="black"),
+            fontsize=12)
+
+plt.show()
+\end{lstlisting}
+
+\section{Salvando Figuras}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+ax.plot([1, 2, 3], [1, 2, 3])
+
+# Salvar como PNG
+plt.savefig("grafico.png", dpi=300, bbox_inches="tight")
+
+# Salvar como PDF
+plt.savefig("grafico.pdf", bbox_inches="tight")
+
+# Salvar como SVG (vetorial)
+plt.savefig("grafico.svg", bbox_inches="tight")
+
+# Parametros uteis
+plt.savefig("grafico.png",
+            dpi=300,              # resolucao
+            bbox_inches="tight",  # remove espacos em branco
+            transparent=True,     # fundo transparente
+            facecolor="white")    # cor de fundo
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{plt.subplots()} & Criar figure e axes \\
+\code{ax.plot()} & Gráfico de linha \\
+\code{ax.bar()} & Gráfico de barras \\
+\code{ax.scatter()} & Gráfico de dispersão \\
+\code{ax.hist()} & Histograma \\
+\code{ax.pie()} & Gráfico de pizza \\
+\code{ax.boxplot()} & Box plot \\
+\code{ax.set\_title()} & Definir título \\
+\code{ax.set\_xlabel()} & Label eixo X \\
+\code{ax.legend()} & Adicionar legenda \\
+\code{plt.savefig()} & Salvar figura \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Matplotlib}
+\end{table}
+

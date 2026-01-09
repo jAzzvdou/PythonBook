@@ -1,0 +1,158 @@
+\chapter{pywin32}
+
+\section{O que é o pywin32?}
+
+\textbf{pywin32} fornece acesso às APIs do Windows e automação COM. Permite controlar aplicações como Outlook, Excel, Word e outros programas Windows.
+
+\subsection{Instalação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install pywin32
+\end{lstlisting}
+
+\begin{warningbox}
+Esta biblioteca funciona apenas no Windows.
+\end{warningbox}
+
+\section{Outlook - Enviando E-mails}
+
+\begin{lstlisting}
+import win32com.client
+
+def send_email(to: str, subject: str, body: str, attachments: list = None):
+    """Envia e-mail via Outlook."""
+    outlook = win32com.client.Dispatch("Outlook.Application")
+    mail = outlook.CreateItem(0)
+    
+    mail.To = to
+    mail.Subject = subject
+    mail.Body = body
+    
+    # HTML body
+    # mail.HTMLBody = "<html><body><h1>Titulo</h1></body></html>"
+    
+    # Anexos
+    if attachments:
+        for filepath in attachments:
+            mail.Attachments.Add(filepath)
+    
+    mail.Send()
+    print(f"E-mail enviado para {to}")
+
+# Uso
+send_email(
+    to="destinatario@email.com",
+    subject="Teste",
+    body="Corpo do e-mail",
+    attachments=["C:/documento.pdf"]
+)
+\end{lstlisting}
+
+\section{Outlook - Lendo E-mails}
+
+\begin{lstlisting}
+import win32com.client
+
+def read_inbox(max_emails: int = 10):
+    """Le e-mails da caixa de entrada."""
+    outlook = win32com.client.Dispatch("Outlook.Application")
+    namespace = outlook.GetNamespace("MAPI")
+    
+    inbox = namespace.GetDefaultFolder(6)  # 6 = Inbox
+    messages = inbox.Items
+    messages.Sort("[ReceivedTime]", True)
+    
+    for i, msg in enumerate(messages):
+        if i >= max_emails:
+            break
+        
+        print(f"De: {msg.SenderEmailAddress}")
+        print(f"Assunto: {msg.Subject}")
+        print(f"Data: {msg.ReceivedTime}")
+        print("-" * 50)
+
+read_inbox(5)
+\end{lstlisting}
+
+\section{Excel - Automação}
+
+\begin{lstlisting}
+import win32com.client
+
+def excel_example():
+    """Exemplo de automacao do Excel."""
+    excel = win32com.client.Dispatch("Excel.Application")
+    excel.Visible = True
+    
+    # Nova planilha
+    wb = excel.Workbooks.Add()
+    ws = wb.ActiveSheet
+    
+    # Escrever dados
+    ws.Cells(1, 1).Value = "Nome"
+    ws.Cells(1, 2).Value = "Valor"
+    ws.Cells(2, 1).Value = "Item A"
+    ws.Cells(2, 2).Value = 100
+    
+    # Formatacao
+    ws.Range("A1:B1").Font.Bold = True
+    ws.Columns.AutoFit()
+    
+    # Salvar
+    wb.SaveAs(r"C:\exemplo.xlsx")
+    wb.Close()
+    excel.Quit()
+
+excel_example()
+\end{lstlisting}
+
+\section{Word - Automação}
+
+\begin{lstlisting}
+import win32com.client
+
+def word_to_pdf(input_path: str, output_path: str):
+    """Converte Word para PDF usando COM."""
+    word = win32com.client.Dispatch("Word.Application")
+    word.Visible = False
+    
+    doc = word.Documents.Open(input_path)
+    doc.SaveAs(output_path, FileFormat=17)  # 17 = PDF
+    doc.Close()
+    word.Quit()
+    
+    print(f"Convertido: {output_path}")
+
+word_to_pdf(r"C:\documento.docx", r"C:\documento.pdf")
+\end{lstlisting}
+
+\section{Tarefas Agendadas}
+
+\begin{lstlisting}
+import win32com.client
+from datetime import datetime, timedelta
+
+def create_task(name: str, command: str, run_time: datetime):
+    """Cria tarefa agendada no Windows."""
+    scheduler = win32com.client.Dispatch("Schedule.Service")
+    scheduler.Connect()
+    
+    root = scheduler.GetFolder("\\")
+    task = scheduler.NewTask(0)
+    
+    # Trigger
+    trigger = task.Triggers.Create(1)  # TimeTrigger
+    trigger.StartBoundary = run_time.isoformat()
+    
+    # Action
+    action = task.Actions.Create(0)  # ExecAction
+    action.Path = command
+    
+    # Registrar
+    root.RegisterTaskDefinition(
+        name, task, 6, "", "", 3
+    )
+    
+    print(f"Tarefa '{name}' criada")
+\end{lstlisting}
+

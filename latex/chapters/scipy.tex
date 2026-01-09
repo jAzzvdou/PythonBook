@@ -1,0 +1,207 @@
+\chapter{SciPy}
+
+\section{O que é o SciPy?}
+
+\textbf{SciPy} é uma biblioteca para computação científica que estende o NumPy. Oferece módulos para otimização, álgebra linear, integração, interpolação, estatística e muito mais.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install scipy
+\end{lstlisting}
+
+\begin{lstlisting}
+import scipy
+from scipy import stats, optimize, interpolate, integrate
+import numpy as np
+\end{lstlisting}
+
+\section{Estatística (scipy.stats)}
+
+\begin{lstlisting}
+from scipy import stats
+import numpy as np
+
+data = np.random.randn(1000)
+
+# Estatisticas descritivas
+print(stats.describe(data))
+
+# Media e desvio padrao
+print(np.mean(data), np.std(data))
+
+# Distribuicoes
+norm = stats.norm(loc=0, scale=1)  # normal
+print(norm.pdf(0))      # probabilidade em x=0
+print(norm.cdf(0))      # probabilidade acumulada
+print(norm.rvs(10))     # 10 amostras aleatorias
+
+# Teste t
+sample1 = np.random.randn(100)
+sample2 = np.random.randn(100) + 0.5
+
+t_stat, p_value = stats.ttest_ind(sample1, sample2)
+print(f"t-statistic: {t_stat}, p-value: {p_value}")
+
+# Correlacao
+x = np.random.randn(100)
+y = x + np.random.randn(100) * 0.5
+
+corr, p_value = stats.pearsonr(x, y)
+print(f"Correlacao: {corr}")
+\end{lstlisting}
+
+\section{Otimização (scipy.optimize)}
+
+\begin{lstlisting}
+from scipy import optimize
+import numpy as np
+
+# Minimizar funcao
+def f(x):
+    return x**2 + 10*np.sin(x)
+
+result = optimize.minimize(f, x0=0)
+print(f"Minimo em x={result.x}, f(x)={result.fun}")
+
+# Encontrar raiz
+def g(x):
+    return x**3 - 2*x - 5
+
+root = optimize.brentq(g, 1, 3)
+print(f"Raiz: {root}")
+
+# Ajuste de curva
+def model(x, a, b, c):
+    return a * np.exp(-b * x) + c
+
+xdata = np.linspace(0, 4, 50)
+ydata = model(xdata, 2.5, 1.3, 0.5) + 0.2 * np.random.randn(50)
+
+popt, pcov = optimize.curve_fit(model, xdata, ydata)
+print(f"Parametros: a={popt[0]:.2f}, b={popt[1]:.2f}, c={popt[2]:.2f}")
+\end{lstlisting}
+
+\section{Interpolação (scipy.interpolate)}
+
+\begin{lstlisting}
+from scipy import interpolate
+import numpy as np
+
+x = np.array([0, 1, 2, 3, 4, 5])
+y = np.array([0, 1, 4, 9, 16, 25])
+
+# Interpolacao linear
+f_linear = interpolate.interp1d(x, y)
+print(f_linear(2.5))
+
+# Interpolacao cubica
+f_cubic = interpolate.interp1d(x, y, kind="cubic")
+print(f_cubic(2.5))
+
+# Spline
+spline = interpolate.UnivariateSpline(x, y)
+x_new = np.linspace(0, 5, 100)
+y_new = spline(x_new)
+\end{lstlisting}
+
+\section{Integração (scipy.integrate)}
+
+\begin{lstlisting}
+from scipy import integrate
+import numpy as np
+
+# Integral definida
+def f(x):
+    return x**2
+
+result, error = integrate.quad(f, 0, 1)
+print(f"Integral de x^2 de 0 a 1: {result}")
+
+# Integral dupla
+def g(y, x):
+    return x * y
+
+result, error = integrate.dblquad(g, 0, 1, 0, 1)
+print(f"Integral dupla: {result}")
+
+# EDO (Equacao Diferencial Ordinaria)
+def dydt(y, t):
+    return -2 * y
+
+t = np.linspace(0, 5, 100)
+y0 = 1
+y = integrate.odeint(dydt, y0, t)
+\end{lstlisting}
+
+\section{Álgebra Linear (scipy.linalg)}
+
+\begin{lstlisting}
+from scipy import linalg
+import numpy as np
+
+A = np.array([[1, 2], [3, 4]])
+b = np.array([5, 6])
+
+# Resolver sistema linear
+x = linalg.solve(A, b)
+print(f"Solucao: {x}")
+
+# Determinante
+det = linalg.det(A)
+print(f"Determinante: {det}")
+
+# Inversa
+A_inv = linalg.inv(A)
+print(f"Inversa:\n{A_inv}")
+
+# Autovalores
+eigenvalues, eigenvectors = linalg.eig(A)
+print(f"Autovalores: {eigenvalues}")
+
+# Decomposicao SVD
+U, s, Vh = linalg.svd(A)
+\end{lstlisting}
+
+\section{Processamento de Sinais (scipy.signal)}
+
+\begin{lstlisting}
+from scipy import signal
+import numpy as np
+
+# Criar sinal
+t = np.linspace(0, 1, 1000)
+sig = np.sin(2*np.pi*10*t) + 0.5*np.sin(2*np.pi*50*t)
+
+# Filtro passa-baixa
+b, a = signal.butter(4, 0.1)
+filtered = signal.filtfilt(b, a, sig)
+
+# Encontrar picos
+peaks, _ = signal.find_peaks(sig, height=0.5)
+print(f"Picos encontrados: {len(peaks)}")
+\end{lstlisting}
+
+\section{Distâncias (scipy.spatial)}
+
+\begin{lstlisting}
+from scipy.spatial import distance
+import numpy as np
+
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+
+# Distancia Euclidiana
+print(distance.euclidean(a, b))
+
+# Distancia Manhattan
+print(distance.cityblock(a, b))
+
+# Distancia Cosseno
+print(distance.cosine(a, b))
+
+# Matriz de distancias
+points = np.random.rand(5, 3)
+dist_matrix = distance.cdist(points, points)
+\end{lstlisting}
+

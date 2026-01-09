@@ -1,0 +1,326 @@
+\chapter{BeautifulSoup}
+
+\section{O que é o BeautifulSoup?}
+
+\textbf{BeautifulSoup} é uma biblioteca para fazer parsing de HTML e XML. É amplamente usada para web scraping, permitindo extrair dados de páginas web de forma simples.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install beautifulsoup4 lxml
+\end{lstlisting}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+import requests
+\end{lstlisting}
+
+\section{Criando o Soup}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+import requests
+
+# A partir de string HTML
+html = """
+<html>
+    <head><title>Minha Pagina</title></head>
+    <body>
+        <h1>Titulo</h1>
+        <p class="intro">Paragrafo de introducao.</p>
+        <a href="https://example.com">Link</a>
+    </body>
+</html>
+"""
+
+soup = BeautifulSoup(html, "lxml")
+
+# A partir de pagina web
+response = requests.get("https://example.com")
+soup = BeautifulSoup(response.text, "lxml")
+
+# A partir de arquivo
+with open("pagina.html", "r", encoding="utf-8") as f:
+    soup = BeautifulSoup(f, "lxml")
+\end{lstlisting}
+
+\section{Navegação no DOM}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+html = """
+<html>
+<body>
+    <div id="container">
+        <h1>Titulo</h1>
+        <p>Paragrafo 1</p>
+        <p>Paragrafo 2</p>
+    </div>
+</body>
+</html>
+"""
+
+soup = BeautifulSoup(html, "lxml")
+
+# Acessar elementos diretamente
+print(soup.title)        # <title>...</title>
+print(soup.title.text)   # texto do titulo
+print(soup.h1)           # primeiro h1
+print(soup.p)            # primeiro p
+
+# Navegacao por hierarquia
+div = soup.find("div")
+print(div.parent)        # elemento pai
+print(div.children)      # filhos (iterator)
+print(list(div.children))
+print(div.contents)      # filhos como lista
+
+# Irmaos
+p = soup.find("p")
+print(p.next_sibling)    # proximo irmao
+print(p.previous_sibling) # irmao anterior
+\end{lstlisting}
+
+\section{Métodos de Busca}
+
+\subsection{find() - Primeiro Elemento}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+# find - retorna primeiro match ou None
+element = soup.find("p")
+element = soup.find("p", class_="intro")
+element = soup.find("div", id="main")
+element = soup.find("a", href="https://example.com")
+element = soup.find("input", {"type": "text", "name": "email"})
+\end{lstlisting}
+
+\subsection{find\_all() - Todos os Elementos}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+# find_all - retorna lista de matches
+elements = soup.find_all("p")
+elements = soup.find_all("p", class_="highlight")
+elements = soup.find_all(["h1", "h2", "h3"])  # multiplas tags
+elements = soup.find_all("p", limit=5)        # limitar resultados
+
+# Com funcao
+def has_class_and_id(tag):
+    return tag.has_attr("class") and tag.has_attr("id")
+
+elements = soup.find_all(has_class_and_id)
+
+# Com regex
+import re
+elements = soup.find_all("a", href=re.compile(r"^https://"))
+elements = soup.find_all(text=re.compile(r"Python"))
+\end{lstlisting}
+
+\subsection{Seletores CSS}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+# select - seletor CSS (retorna lista)
+elements = soup.select("div.container")
+elements = soup.select("#main")
+elements = soup.select("div > p")
+elements = soup.select("a[href]")
+elements = soup.select("input[type='text']")
+elements = soup.select("ul li:first-child")
+
+# select_one - primeiro match
+element = soup.select_one("div.container")
+element = soup.select_one("#header > h1")
+\end{lstlisting}
+
+\section{Extraindo Dados}
+
+\subsection{Texto}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+# Texto de um elemento
+element = soup.find("p")
+print(element.text)           # texto sem tags
+print(element.get_text())     # mesmo que .text
+print(element.get_text(strip=True))  # remove espacos
+print(element.get_text(" | ", strip=True))  # separador
+
+# Texto de toda a pagina
+print(soup.get_text())
+\end{lstlisting}
+
+\subsection{Atributos}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+link = soup.find("a")
+
+# Acessar atributos
+print(link["href"])           # valor do href
+print(link.get("href"))       # None se nao existir
+print(link.get("target", "_self"))  # valor padrao
+
+# Todos os atributos
+print(link.attrs)             # dict de atributos
+
+# Verificar existencia
+if link.has_attr("href"):
+    print(link["href"])
+\end{lstlisting}
+
+\section{Exemplos Práticos}
+
+\subsection{Extrair Todos os Links}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+import requests
+
+def extract_links(url: str) -> list:
+    """Extrai todos os links de uma pagina."""
+    response = requests.get(url)
+    soup = BeautifulSoup(response.text, "lxml")
+    
+    links = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        text = a.get_text(strip=True)
+        links.append({"url": href, "text": text})
+    
+    return links
+
+# Uso
+links = extract_links("https://example.com")
+for link in links:
+    print(f"{link['text']}: {link['url']}")
+\end{lstlisting}
+
+\subsection{Extrair Tabela HTML}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+import pandas as pd
+
+def html_table_to_df(soup, table_index=0) -> pd.DataFrame:
+    """Converte tabela HTML para DataFrame."""
+    tables = soup.find_all("table")
+    table = tables[table_index]
+    
+    # Extrair cabecalhos
+    headers = []
+    for th in table.find_all("th"):
+        headers.append(th.get_text(strip=True))
+    
+    # Extrair linhas
+    rows = []
+    for tr in table.find_all("tr"):
+        cells = tr.find_all("td")
+        if cells:
+            row = [cell.get_text(strip=True) for cell in cells]
+            rows.append(row)
+    
+    # Criar DataFrame
+    if headers:
+        return pd.DataFrame(rows, columns=headers)
+    return pd.DataFrame(rows)
+\end{lstlisting}
+
+\subsection{Scraper de E-commerce}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+import requests
+from dataclasses import dataclass
+from typing import List
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    url: str
+
+def scrape_products(url: str) -> List[Product]:
+    """Extrai produtos de uma pagina."""
+    response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"})
+    soup = BeautifulSoup(response.text, "lxml")
+    
+    products = []
+    
+    for item in soup.select(".product-item"):
+        name = item.select_one(".product-name").get_text(strip=True)
+        price_text = item.select_one(".price").get_text(strip=True)
+        price = float(price_text.replace("R$", "").replace(",", ".").strip())
+        link = item.select_one("a")["href"]
+        
+        products.append(Product(name=name, price=price, url=link))
+    
+    return products
+\end{lstlisting}
+
+\section{Modificando HTML}
+
+\begin{lstlisting}
+from bs4 import BeautifulSoup
+
+html = "<div><p>Texto original</p></div>"
+soup = BeautifulSoup(html, "lxml")
+
+# Modificar texto
+p = soup.find("p")
+p.string = "Novo texto"
+
+# Modificar atributo
+p["class"] = "highlight"
+
+# Adicionar elemento
+new_tag = soup.new_tag("span")
+new_tag.string = "Novo span"
+p.append(new_tag)
+
+# Remover elemento
+p.decompose()  # remove completamente
+# ou
+# p.extract()  # remove e retorna
+
+print(soup.prettify())
+\end{lstlisting}
+
+\section{Boas Práticas}
+
+\begin{itemize}
+    \item Sempre use headers \code{User-Agent} para evitar bloqueios
+    \item Respeite o \code{robots.txt} do site
+    \item Adicione delays entre requisições
+    \item Use sessões para manter cookies
+    \item Trate erros e elementos não encontrados
+\end{itemize}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{BeautifulSoup()} & Criar parser \\
+\code{soup.find()} & Primeiro elemento \\
+\code{soup.find\_all()} & Todos elementos \\
+\code{soup.select()} & Seletor CSS \\
+\code{soup.select\_one()} & Primeiro por CSS \\
+\code{element.text} & Texto do elemento \\
+\code{element["attr"]} & Valor do atributo \\
+\code{element.get\_text()} & Texto limpo \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do BeautifulSoup}
+\end{table}
+

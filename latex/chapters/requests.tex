@@ -1,0 +1,293 @@
+\chapter{Requests}
+
+\section{O que é o Requests?}
+
+\textbf{Requests} é a biblioteca mais popular para fazer requisições HTTP em Python. Ela simplifica o processo de interagir com APIs e websites.
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install requests
+\end{lstlisting}
+
+\begin{lstlisting}
+import requests
+\end{lstlisting}
+
+\section{Métodos HTTP}
+
+\subsection{GET - Obter Dados}
+
+\begin{lstlisting}
+import requests
+
+# GET simples
+response = requests.get("https://api.github.com")
+
+# Status e conteudo
+print(response.status_code)  # 200
+print(response.headers)
+print(response.text)         # texto
+print(response.json())       # JSON para dict
+print(response.content)      # bytes
+\end{lstlisting}
+
+\subsection{POST - Enviar Dados}
+
+\begin{lstlisting}
+import requests
+
+# POST com JSON
+data = {"username": "user", "password": "pass"}
+response = requests.post("https://api.example.com/login", json=data)
+
+# POST com form data
+response = requests.post(
+    "https://api.example.com/form",
+    data={"field1": "value1", "field2": "value2"}
+)
+\end{lstlisting}
+
+\subsection{PUT e DELETE}
+
+\begin{lstlisting}
+import requests
+
+# PUT - atualizar recurso
+response = requests.put(
+    "https://api.example.com/users/1",
+    json={"name": "Novo Nome"}
+)
+
+# DELETE - remover recurso
+response = requests.delete("https://api.example.com/users/1")
+\end{lstlisting}
+
+\section{Parâmetros de Query}
+
+\begin{lstlisting}
+import requests
+
+# Parametros na URL
+params = {
+    "q": "python",
+    "page": 1,
+    "per_page": 10
+}
+
+response = requests.get(
+    "https://api.github.com/search/repositories",
+    params=params
+)
+# URL: https://api.github.com/search/repositories?q=python&page=1&per_page=10
+\end{lstlisting}
+
+\section{Headers e Autenticação}
+
+\subsection{Headers Customizados}
+
+\begin{lstlisting}
+import requests
+
+headers = {
+    "Authorization": "Bearer token123",
+    "Content-Type": "application/json",
+    "User-Agent": "MyApp/1.0"
+}
+
+response = requests.get("https://api.example.com", headers=headers)
+\end{lstlisting}
+
+\subsection{Autenticação Básica}
+
+\begin{lstlisting}
+import requests
+from requests.auth import HTTPBasicAuth
+
+response = requests.get(
+    "https://api.example.com",
+    auth=HTTPBasicAuth("user", "password")
+)
+
+# Forma simplificada
+response = requests.get(
+    "https://api.example.com",
+    auth=("user", "password")
+)
+\end{lstlisting}
+
+\section{Tratamento de Erros}
+
+\begin{lstlisting}
+import requests
+from requests.exceptions import HTTPError, ConnectionError, Timeout
+
+try:
+    response = requests.get("https://api.example.com", timeout=5)
+    response.raise_for_status()  # Levanta excecao para status 4xx/5xx
+    
+    data = response.json()
+    
+except HTTPError as e:
+    print(f"HTTP Error: {e}")
+except ConnectionError:
+    print("Erro de conexao")
+except Timeout:
+    print("Timeout")
+except Exception as e:
+    print(f"Erro: {e}")
+\end{lstlisting}
+
+\section{Sessions}
+
+Sessions permitem persistir configurações entre requisições.
+
+\begin{lstlisting}
+import requests
+
+# Criar sessao
+session = requests.Session()
+
+# Configurar headers padrao
+session.headers.update({
+    "Authorization": "Bearer token123",
+    "User-Agent": "MyApp/1.0"
+})
+
+# Requisicoes usam as configuracoes da sessao
+response1 = session.get("https://api.example.com/users")
+response2 = session.get("https://api.example.com/posts")
+
+# Fechar sessao
+session.close()
+
+# Ou usar como context manager
+with requests.Session() as s:
+    s.auth = ("user", "password")
+    response = s.get("https://api.example.com")
+\end{lstlisting}
+
+\section{Timeout e Retry}
+
+\begin{lstlisting}
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+# Timeout
+response = requests.get("https://api.example.com", timeout=5)
+response = requests.get("https://api.example.com", timeout=(3, 10))
+
+# Retry automatico
+session = requests.Session()
+
+retry = Retry(
+    total=3,
+    backoff_factor=0.5,
+    status_forcelist=[500, 502, 503, 504]
+)
+
+adapter = HTTPAdapter(max_retries=retry)
+session.mount("http://", adapter)
+session.mount("https://", adapter)
+
+response = session.get("https://api.example.com")
+\end{lstlisting}
+
+\section{Upload e Download}
+
+\subsection{Upload de Arquivos}
+
+\begin{lstlisting}
+import requests
+
+# Upload de arquivo
+with open("documento.pdf", "rb") as f:
+    files = {"file": f}
+    response = requests.post("https://api.example.com/upload", files=files)
+
+# Com nome e tipo
+files = {
+    "file": ("documento.pdf", open("documento.pdf", "rb"), "application/pdf")
+}
+response = requests.post("https://api.example.com/upload", files=files)
+\end{lstlisting}
+
+\subsection{Download de Arquivos}
+
+\begin{lstlisting}
+import requests
+
+# Download simples
+response = requests.get("https://example.com/file.pdf")
+
+with open("arquivo.pdf", "wb") as f:
+    f.write(response.content)
+
+# Download em streaming (arquivos grandes)
+with requests.get("https://example.com/large_file.zip", stream=True) as r:
+    r.raise_for_status()
+    with open("arquivo.zip", "wb") as f:
+        for chunk in r.iter_content(chunk_size=8192):
+            f.write(chunk)
+\end{lstlisting}
+
+\section{Exemplo: Cliente de API}
+
+\begin{lstlisting}
+import requests
+from typing import Optional
+
+class APIClient:
+    """Cliente simples para API REST."""
+    
+    def __init__(self, base_url: str, token: Optional[str] = None):
+        self.base_url = base_url.rstrip("/")
+        self.session = requests.Session()
+        
+        if token:
+            self.session.headers["Authorization"] = f"Bearer {token}"
+    
+    def get(self, endpoint: str, params: dict = None) -> dict:
+        url = f"{self.base_url}/{endpoint}"
+        response = self.session.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    
+    def post(self, endpoint: str, data: dict) -> dict:
+        url = f"{self.base_url}/{endpoint}"
+        response = self.session.post(url, json=data, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    
+    def close(self):
+        self.session.close()
+
+# Uso
+client = APIClient("https://api.example.com", token="abc123")
+users = client.get("users", params={"page": 1})
+new_user = client.post("users", data={"name": "Joao"})
+client.close()
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{requests.get()} & Requisição GET \\
+\code{requests.post()} & Requisição POST \\
+\code{requests.put()} & Requisição PUT \\
+\code{requests.delete()} & Requisição DELETE \\
+\code{response.json()} & Converter para dict \\
+\code{response.text} & Conteúdo como texto \\
+\code{response.status\_code} & Código de status \\
+\code{requests.Session()} & Criar sessão \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Requests}
+\end{table}
+

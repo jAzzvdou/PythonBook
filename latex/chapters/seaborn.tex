@@ -1,0 +1,299 @@
+\chapter{Seaborn}
+
+\section{O que é o Seaborn?}
+
+\textbf{Seaborn} é uma biblioteca de visualização estatística construída sobre o Matplotlib. Oferece uma interface de alto nível para criar gráficos estatísticos atraentes e informativos.
+
+\subsection{Por que usar Seaborn?}
+
+\begin{itemize}
+    \item Gráficos estatísticos prontos para uso
+    \item Integração nativa com Pandas DataFrames
+    \item Temas e paletas de cores profissionais
+    \item Sintaxe mais simples que Matplotlib
+\end{itemize}
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install seaborn
+\end{lstlisting}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+import pandas as pd
+\end{lstlisting}
+
+\section{Configuração e Estilos}
+
+\begin{lstlisting}
+import seaborn as sns
+
+# Definir estilo
+sns.set_style("whitegrid")  # white, dark, whitegrid, darkgrid, ticks
+
+# Definir contexto (tamanho dos elementos)
+sns.set_context("notebook")  # paper, notebook, talk, poster
+
+# Definir paleta de cores
+sns.set_palette("deep")  # deep, muted, bright, pastel, dark, colorblind
+
+# Configuracao completa
+sns.set_theme(style="whitegrid", palette="deep", font_scale=1.2)
+\end{lstlisting}
+
+\section{Gráficos de Distribuição}
+
+\subsection{Histplot (Histograma)}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+
+data = np.random.randn(1000)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+sns.histplot(data=data, bins=30, kde=True, color="steelblue", ax=ax)
+ax.set_title("Distribuicao com KDE")
+plt.show()
+\end{lstlisting}
+
+\subsection{KDE Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+
+data1 = np.random.normal(0, 1, 1000)
+data2 = np.random.normal(2, 1.5, 1000)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+sns.kdeplot(data=data1, label="Grupo 1", fill=True, alpha=0.5, ax=ax)
+sns.kdeplot(data=data2, label="Grupo 2", fill=True, alpha=0.5, ax=ax)
+ax.set_title("Comparacao de Distribuicoes")
+ax.legend()
+plt.show()
+\end{lstlisting}
+
+\subsection{Box Plot e Violin Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Dados de exemplo
+df = sns.load_dataset("tips")
+
+# Box Plot
+fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+sns.boxplot(data=df, x="day", y="total_bill", hue="sex", ax=axes[0])
+axes[0].set_title("Box Plot")
+
+# Violin Plot
+sns.violinplot(data=df, x="day", y="total_bill", hue="sex", split=True, ax=axes[1])
+axes[1].set_title("Violin Plot")
+
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\section{Gráficos Categóricos}
+
+\subsection{Bar Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+fig, ax = plt.subplots(figsize=(10, 6))
+sns.barplot(data=df, x="day", y="total_bill", hue="sex", errorbar="sd", ax=ax)
+ax.set_title("Media de Gastos por Dia e Sexo")
+plt.show()
+\end{lstlisting}
+
+\subsection{Count Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+fig, ax = plt.subplots(figsize=(10, 6))
+sns.countplot(data=df, x="day", hue="sex", ax=ax)
+ax.set_title("Contagem por Dia e Sexo")
+plt.show()
+\end{lstlisting}
+
+\section{Gráficos de Relação}
+
+\subsection{Scatter Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+fig, ax = plt.subplots(figsize=(10, 6))
+sns.scatterplot(
+    data=df, x="total_bill", y="tip",
+    hue="day", size="size", sizes=(50, 200),
+    alpha=0.7, ax=ax
+)
+ax.set_title("Gorjeta vs Conta Total")
+plt.show()
+\end{lstlisting}
+
+\subsection{Line Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Dados de serie temporal
+df = sns.load_dataset("flights")
+
+fig, ax = plt.subplots(figsize=(12, 6))
+sns.lineplot(data=df, x="year", y="passengers", hue="month", ax=ax)
+ax.set_title("Passageiros por Ano e Mes")
+plt.show()
+\end{lstlisting}
+
+\subsection{Reg Plot (Regressão)}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+fig, ax = plt.subplots(figsize=(10, 6))
+sns.regplot(data=df, x="total_bill", y="tip", scatter_kws={"alpha": 0.5}, ax=ax)
+ax.set_title("Regressao Linear: Gorjeta vs Conta")
+plt.show()
+\end{lstlisting}
+
+\section{Heatmap}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Matriz de correlacao
+df = sns.load_dataset("iris")
+corr = df.select_dtypes(include=[np.number]).corr()
+
+fig, ax = plt.subplots(figsize=(10, 8))
+sns.heatmap(
+    corr, annot=True, fmt=".2f",
+    cmap="coolwarm", center=0,
+    square=True, linewidths=0.5,
+    ax=ax
+)
+ax.set_title("Matriz de Correlacao - Iris")
+plt.show()
+\end{lstlisting}
+
+\section{Pair Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("iris")
+
+# Pair plot - todas as combinacoes de variaveis
+g = sns.pairplot(df, hue="species", diag_kind="kde",
+                 plot_kws={"alpha": 0.6}, height=2.5)
+g.figure.suptitle("Pair Plot - Dataset Iris", y=1.02)
+plt.show()
+\end{lstlisting}
+
+\section{Joint Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+# Joint plot - distribuicao conjunta
+g = sns.jointplot(
+    data=df, x="total_bill", y="tip",
+    kind="reg",  # scatter, kde, hist, hex, reg
+    height=8
+)
+g.figure.suptitle("Distribuicao Conjunta", y=1.02)
+plt.show()
+\end{lstlisting}
+
+\section{FacetGrid}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+# FacetGrid - multiplos graficos por categoria
+g = sns.FacetGrid(df, col="time", row="sex", height=4, aspect=1.2)
+g.map(sns.scatterplot, "total_bill", "tip", alpha=0.7)
+g.add_legend()
+g.figure.suptitle("Gorjeta vs Conta por Horario e Sexo", y=1.02)
+plt.show()
+\end{lstlisting}
+
+\section{Cat Plot}
+
+\begin{lstlisting}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = sns.load_dataset("tips")
+
+# Cat Plot - interface unificada para graficos categoricos
+g = sns.catplot(
+    data=df, x="day", y="total_bill",
+    hue="sex", col="time",
+    kind="box",  # strip, swarm, box, violin, boxen, point, bar, count
+    height=5, aspect=1.2
+)
+g.figure.suptitle("Gastos por Dia, Sexo e Horario", y=1.02)
+plt.show()
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{sns.histplot()} & Histograma \\
+\code{sns.kdeplot()} & Densidade (KDE) \\
+\code{sns.boxplot()} & Box plot \\
+\code{sns.violinplot()} & Violin plot \\
+\code{sns.barplot()} & Gráfico de barras \\
+\code{sns.countplot()} & Contagem \\
+\code{sns.scatterplot()} & Dispersão \\
+\code{sns.lineplot()} & Linha \\
+\code{sns.regplot()} & Regressão \\
+\code{sns.heatmap()} & Mapa de calor \\
+\code{sns.pairplot()} & Todas combinações \\
+\code{sns.jointplot()} & Distribuição conjunta \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Seaborn}
+\end{table}
+

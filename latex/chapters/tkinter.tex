@@ -1,0 +1,212 @@
+\chapter{Tkinter}
+
+\section{O que é o Tkinter?}
+
+\textbf{Tkinter} é a biblioteca padrão do Python para criação de interfaces gráficas (GUI). Vem instalada com Python e é multiplataforma.
+
+\subsection{Importação}
+
+\begin{lstlisting}
+import tkinter as tk
+from tkinter import ttk, messagebox, filedialog
+\end{lstlisting}
+
+\section{Janela Básica}
+
+\begin{lstlisting}
+import tkinter as tk
+
+# Criar janela principal
+root = tk.Tk()
+root.title("Minha Aplicacao")
+root.geometry("400x300")
+
+# Label
+label = tk.Label(root, text="Ola, Tkinter!")
+label.pack(pady=20)
+
+# Iniciar loop
+root.mainloop()
+\end{lstlisting}
+
+\section{Widgets Básicos}
+
+\begin{lstlisting}
+import tkinter as tk
+from tkinter import ttk
+
+root = tk.Tk()
+
+# Label
+label = tk.Label(root, text="Digite seu nome:")
+label.pack()
+
+# Entry (campo de texto)
+entry = tk.Entry(root)
+entry.pack()
+
+# Button
+def on_click():
+    nome = entry.get()
+    label_result.config(text=f"Ola, {nome}!")
+
+button = tk.Button(root, text="Saudar", command=on_click)
+button.pack()
+
+# Label para resultado
+label_result = tk.Label(root, text="")
+label_result.pack()
+
+root.mainloop()
+\end{lstlisting}
+
+\section{Layout}
+
+\subsection{Pack}
+
+\begin{lstlisting}
+import tkinter as tk
+
+root = tk.Tk()
+
+tk.Button(root, text="Top").pack(side=tk.TOP)
+tk.Button(root, text="Bottom").pack(side=tk.BOTTOM)
+tk.Button(root, text="Left").pack(side=tk.LEFT)
+tk.Button(root, text="Right").pack(side=tk.RIGHT)
+
+root.mainloop()
+\end{lstlisting}
+
+\subsection{Grid}
+
+\begin{lstlisting}
+import tkinter as tk
+
+root = tk.Tk()
+
+tk.Label(root, text="Nome:").grid(row=0, column=0, sticky="e")
+tk.Entry(root).grid(row=0, column=1)
+
+tk.Label(root, text="Email:").grid(row=1, column=0, sticky="e")
+tk.Entry(root).grid(row=1, column=1)
+
+tk.Button(root, text="Enviar").grid(row=2, column=0, columnspan=2)
+
+root.mainloop()
+\end{lstlisting}
+
+\section{Mais Widgets}
+
+\begin{lstlisting}
+import tkinter as tk
+from tkinter import ttk
+
+root = tk.Tk()
+
+# Checkbox
+var_check = tk.BooleanVar()
+check = tk.Checkbutton(root, text="Aceito os termos", variable=var_check)
+check.pack()
+
+# Radio buttons
+var_radio = tk.StringVar(value="opcao1")
+tk.Radiobutton(root, text="Opcao 1", variable=var_radio, value="opcao1").pack()
+tk.Radiobutton(root, text="Opcao 2", variable=var_radio, value="opcao2").pack()
+
+# Combobox
+combo = ttk.Combobox(root, values=["Item 1", "Item 2", "Item 3"])
+combo.pack()
+
+# Listbox
+listbox = tk.Listbox(root)
+listbox.insert(tk.END, "Item A")
+listbox.insert(tk.END, "Item B")
+listbox.pack()
+
+# Text (multiline)
+text = tk.Text(root, height=5, width=30)
+text.pack()
+
+root.mainloop()
+\end{lstlisting}
+
+\section{Diálogos}
+
+\begin{lstlisting}
+import tkinter as tk
+from tkinter import messagebox, filedialog
+
+root = tk.Tk()
+
+def show_info():
+    messagebox.showinfo("Info", "Operacao concluida!")
+
+def show_warning():
+    messagebox.showwarning("Aviso", "Atencao!")
+
+def show_error():
+    messagebox.showerror("Erro", "Algo deu errado!")
+
+def ask_question():
+    result = messagebox.askyesno("Confirmar", "Deseja continuar?")
+    print(f"Resposta: {result}")
+
+def open_file():
+    filepath = filedialog.askopenfilename(
+        filetypes=[("Arquivos de texto", "*.txt"), ("Todos", "*.*")]
+    )
+    print(f"Arquivo: {filepath}")
+
+def save_file():
+    filepath = filedialog.asksaveasfilename(defaultextension=".txt")
+    print(f"Salvar em: {filepath}")
+
+tk.Button(root, text="Info", command=show_info).pack()
+tk.Button(root, text="Abrir", command=open_file).pack()
+tk.Button(root, text="Salvar", command=save_file).pack()
+
+root.mainloop()
+\end{lstlisting}
+
+\section{Exemplo: Aplicação Completa}
+
+\begin{lstlisting}
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+class App:
+    def __init__(self, root):
+        self.root = root
+        root.title("Cadastro")
+        root.geometry("300x200")
+        
+        # Nome
+        ttk.Label(root, text="Nome:").grid(row=0, column=0, pady=5)
+        self.entry_nome = ttk.Entry(root)
+        self.entry_nome.grid(row=0, column=1, pady=5)
+        
+        # Email
+        ttk.Label(root, text="Email:").grid(row=1, column=0, pady=5)
+        self.entry_email = ttk.Entry(root)
+        self.entry_email.grid(row=1, column=1, pady=5)
+        
+        # Botao
+        ttk.Button(root, text="Cadastrar", command=self.cadastrar).grid(
+            row=2, column=0, columnspan=2, pady=20
+        )
+    
+    def cadastrar(self):
+        nome = self.entry_nome.get()
+        email = self.entry_email.get()
+        
+        if nome and email:
+            messagebox.showinfo("Sucesso", f"Cadastrado: {nome}")
+        else:
+            messagebox.showerror("Erro", "Preencha todos os campos")
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = App(root)
+    root.mainloop()
+\end{lstlisting}
+

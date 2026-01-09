@@ -1,0 +1,296 @@
+\chapter{Plotly}
+
+\section{O que é o Plotly?}
+
+\textbf{Plotly} é uma biblioteca para criação de gráficos interativos. Os gráficos podem ser explorados com zoom, pan, hover e são ideais para dashboards e aplicações web.
+
+\subsection{Por que usar Plotly?}
+
+\begin{itemize}
+    \item Gráficos totalmente interativos
+    \item Fácil exportação para HTML
+    \item Suporte a gráficos 3D
+    \item Mapas geográficos
+    \item Integração com Dash para dashboards
+\end{itemize}
+
+\subsection{Instalação e Importação}
+
+\begin{lstlisting}[style=shellstyle]
+pip install plotly
+\end{lstlisting}
+
+\begin{lstlisting}
+import plotly.express as px
+import plotly.graph_objects as go
+import pandas as pd
+\end{lstlisting}
+
+\section{Plotly Express}
+
+Plotly Express oferece uma interface de alto nível para criação rápida de gráficos.
+
+\subsection{Gráfico de Linha}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.gapminder()
+df_brazil = df[df["country"] == "Brazil"]
+
+fig = px.line(
+    df_brazil, x="year", y="gdpPercap",
+    title="PIB per Capita do Brasil",
+    labels={"gdpPercap": "PIB per Capita", "year": "Ano"}
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Gráfico de Barras}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.medals_long()
+
+fig = px.bar(
+    df, x="nation", y="count", color="medal",
+    title="Medalhas por Pais",
+    barmode="group"
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Gráfico de Dispersão}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.iris()
+
+fig = px.scatter(
+    df, x="sepal_length", y="sepal_width",
+    color="species", size="petal_length",
+    hover_data=["petal_width"],
+    title="Dataset Iris"
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Histograma}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.tips()
+
+fig = px.histogram(
+    df, x="total_bill", color="sex",
+    marginal="box",
+    title="Distribuicao de Contas"
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Box Plot}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.tips()
+
+fig = px.box(
+    df, x="day", y="total_bill", color="smoker",
+    title="Distribuicao de Gastos por Dia"
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Gráfico de Pizza}
+
+\begin{lstlisting}
+import plotly.express as px
+
+data = {
+    "language": ["Python", "JavaScript", "Java", "C++", "Go"],
+    "popularity": [35, 25, 20, 12, 8]
+}
+
+fig = px.pie(
+    data, values="popularity", names="language",
+    title="Linguagens de Programacao"
+)
+fig.show()
+\end{lstlisting}
+
+\section{Gráficos Avançados}
+
+\subsection{Treemap}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.gapminder().query("year == 2007")
+
+fig = px.treemap(
+    df, path=["continent", "country"], values="pop",
+    color="lifeExp", color_continuous_scale="RdYlGn",
+    title="Populacao Mundial por Continente e Pais"
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Gráfico 3D}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.iris()
+
+fig = px.scatter_3d(
+    df, x="sepal_length", y="sepal_width", z="petal_length",
+    color="species", symbol="species",
+    title="Iris Dataset - 3D"
+)
+fig.show()
+\end{lstlisting}
+
+\subsection{Mapa}
+
+\begin{lstlisting}
+import plotly.express as px
+
+df = px.data.gapminder().query("year == 2007")
+
+fig = px.choropleth(
+    df, locations="iso_alpha", color="gdpPercap",
+    hover_name="country",
+    color_continuous_scale="Viridis",
+    title="PIB per Capita Mundial"
+)
+fig.show()
+\end{lstlisting}
+
+\section{Graph Objects}
+
+Graph Objects oferece controle mais granular sobre os gráficos.
+
+\begin{lstlisting}
+import plotly.graph_objects as go
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+
+fig = go.Figure()
+
+fig.add_trace(go.Scatter(
+    x=x, y=np.sin(x),
+    mode="lines", name="Seno",
+    line=dict(color="blue", width=2)
+))
+
+fig.add_trace(go.Scatter(
+    x=x, y=np.cos(x),
+    mode="lines+markers", name="Cosseno",
+    line=dict(color="red", dash="dash")
+))
+
+fig.update_layout(
+    title="Funcoes Trigonometricas",
+    xaxis_title="X",
+    yaxis_title="Y",
+    legend_title="Funcao"
+)
+
+fig.show()
+\end{lstlisting}
+
+\section{Subplots}
+
+\begin{lstlisting}
+from plotly.subplots import make_subplots
+import plotly.graph_objects as go
+import numpy as np
+
+fig = make_subplots(rows=2, cols=2,
+                    subplot_titles=("Seno", "Cosseno", "Tangente", "Barras"))
+
+x = np.linspace(0, 10, 100)
+
+fig.add_trace(go.Scatter(x=x, y=np.sin(x)), row=1, col=1)
+fig.add_trace(go.Scatter(x=x, y=np.cos(x)), row=1, col=2)
+fig.add_trace(go.Scatter(x=x[:50], y=np.tan(x[:50])), row=2, col=1)
+fig.add_trace(go.Bar(x=["A", "B", "C"], y=[3, 1, 2]), row=2, col=2)
+
+fig.update_layout(height=600, title_text="Subplots")
+fig.show()
+\end{lstlisting}
+
+\section{Personalização}
+
+\begin{lstlisting}
+import plotly.graph_objects as go
+
+fig = go.Figure(data=go.Bar(x=["A", "B", "C"], y=[3, 1, 2]))
+
+fig.update_layout(
+    title=dict(text="Titulo Personalizado", font=dict(size=24)),
+    xaxis=dict(
+        title="Categorias",
+        tickfont=dict(size=14),
+        gridcolor="lightgray"
+    ),
+    yaxis=dict(
+        title="Valores",
+        tickfont=dict(size=14)
+    ),
+    plot_bgcolor="white",
+    paper_bgcolor="white",
+    font=dict(family="Arial", size=12),
+    showlegend=True
+)
+
+fig.show()
+\end{lstlisting}
+
+\section{Salvando Gráficos}
+
+\begin{lstlisting}
+import plotly.express as px
+
+fig = px.scatter(px.data.iris(), x="sepal_length", y="sepal_width")
+
+# Salvar como HTML (interativo)
+fig.write_html("grafico.html")
+
+# Salvar como imagem (requer kaleido)
+# pip install kaleido
+fig.write_image("grafico.png", scale=2)
+fig.write_image("grafico.pdf")
+fig.write_image("grafico.svg")
+\end{lstlisting}
+
+\section{Resumo de Funções}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Função} & \textbf{Descrição} \\
+\midrule
+\code{px.line()} & Gráfico de linha \\
+\code{px.bar()} & Gráfico de barras \\
+\code{px.scatter()} & Dispersão \\
+\code{px.histogram()} & Histograma \\
+\code{px.box()} & Box plot \\
+\code{px.pie()} & Pizza \\
+\code{px.scatter\_3d()} & Dispersão 3D \\
+\code{px.choropleth()} & Mapa \\
+\code{go.Figure()} & Figura personalizada \\
+\code{fig.show()} & Exibir gráfico \\
+\code{fig.write\_html()} & Salvar HTML \\
+\bottomrule
+\end{tabular}
+\caption{Funções principais do Plotly}
+\end{table}
+
